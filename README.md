@@ -12,6 +12,8 @@ Turn AI-assisted coding into understanding that stays with you.
 [![Codex plugin](https://img.shields.io/badge/Codex-plugin-111827?style=flat-square)](https://github.com/phaltoe/explaingate)
 [![License: MIT](https://img.shields.io/badge/license-MIT-0F766E?style=flat-square)](LICENSE)
 
+[Documentation](docs/README.md) · [Getting started](docs/getting-started.md) · [Workflows](docs/workflows.md) · [Troubleshooting](docs/troubleshooting.md)
+
 </div>
 
 <p align="center">
@@ -40,6 +42,7 @@ approvals, the gate opens only after you demonstrate real understanding.
 | **Batch** | You are about to push your own changes | Explain the mechanism, decisions, limits, and blast radius before `git push` |
 | **Review** | You are about to approve or merge someone else's PR | Prove you read critically enough to defend your approval |
 | **System** | You are onboarding or catching up to a system AI helped build | Follow a persistent learning program ending in a mock architecture walkthrough |
+| **Study** | You need to absorb a document, webpage, or topic | Turn important ideas into questions and spaced-repetition cards |
 | **Drill** | You want important ideas to survive beyond this week | Revisit old concepts through short, varied retrieval practice |
 
 Wrong answers do not fail the session. They reveal what to teach next. A
@@ -77,6 +80,18 @@ Then:
 
 The quiz workflow works anywhere Codex can use skills. The command gate uses
 Bash and supports macOS, Linux, and Windows through WSL or Git Bash.
+
+## Documentation
+
+| Start here | What it answers |
+|---|---|
+| **[Getting started](docs/getting-started.md)** | How do I install ExplainGate and complete my first session? |
+| **[Workflows](docs/workflows.md)** | Which mode should I use, and what happens in each one? |
+| **[Gates and local data](docs/gates-and-data.md)** | What gets blocked, what is stored, and where are the safety limits? |
+| **[Troubleshooting](docs/troubleshooting.md)** | Why is a command still blocked, or why is the plugin not appearing? |
+
+Not sure where to begin? The **[documentation home](docs/README.md)** gives you
+the whole mental model in about a minute.
 
 ## Try it
 
@@ -180,9 +195,9 @@ Every pass produces a compact five-line card in your own words. Cards are
 stored in `~/.explaingate/deck.md`; system-learning progress is stored under
 `~/.explaingate/systems/`.
 
-Drill mode favors concepts you previously missed, cards that are getting
-stale, and systems you are actively working in. A concept recalled cleanly
-twice is retired.
+Drill mode serves only cards that are due. It prioritizes recent misses,
+lower-box cards, and concepts related to the system you are currently working
+in. A card retires after two clean recalls at the highest box.
 
 These files may contain confidential implementation or architecture details.
 Keep them out of public dotfile repositories, and never put credentials or
