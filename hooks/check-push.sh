@@ -44,18 +44,38 @@ block() {
 
 git_dir=$(git rev-parse --git-dir 2>/dev/null) || exit 0
 
+# The hook runs in the session's directory, but the command may target another
+# repo via `cd <path> && git push` or `git -C <path> push`. A pass in ANY repo
+# the command plausibly targets opens the gate — checking only the session
+# repo gates cross-repo pushes against the wrong marker.
+pass_in_dir() {
+    local d="$1" gd hs
+    gd=$(git -C "$d" rev-parse --absolute-git-dir 2>/dev/null) || return 1
+    hs=$(git -C "$d" rev-parse HEAD 2>/dev/null) || return 1
+    [ -f "$gd/explaingate/passed" ] && [ "$(cat "$gd/explaingate/passed" 2>/dev/null)" = "$hs" ]
+}
+
+candidate_dirs() {
+    printf '.\n'
+    printf '%s\n' "$command" | grep -oE '(^|[;&|])[[:space:]]*cd[[:space:]]+[^;&|[:space:]]+' | sed -E 's/.*cd[[:space:]]+//'
+    printf '%s\n' "$command" | grep -oE 'git[[:space:]]+-C[[:space:]]+[^[:space:]]+' | sed -E 's/.*-C[[:space:]]+//'
+}
+
 # Matches `git ... push` with any mix of leading flags: -C <path>, -c k=v,
 # --flag, --flag=value. Still a heuristic — the native git hook is the layer
 # that cannot be phrased around.
 GIT_PUSH_RE='(^|[;&|[:space:]])git([[:space:]]+-[Cc][[:space:]]+[^[:space:]]+|[[:space:]]+--?[^[:space:]]+)*[[:space:]]+push([[:space:]]|$)'
 
 if printf '%s' "$command" | grep -qE "$GIT_PUSH_RE"; then
-    head_sha=$(git rev-parse HEAD 2>/dev/null) || exit 0
-    marker="$git_dir/explaingate/passed"
-    if [ -f "$marker" ] && [ "$(cat "$marker" 2>/dev/null)" = "$head_sha" ]; then
-        audit "ALLOW-PUSH"
-        exit 0
-    fi
+    while IFS= read -r d; do
+        [ -n "$d" ] || continue
+        if pass_in_dir "$d"; then
+            audit "ALLOW-PUSH"
+            exit 0
+        fi
+    done <<EOF
+$(candidate_dirs)
+EOF
     block <<'MSG'
 ExplainGate: this push is blocked because the current HEAD has not been
 explained yet. Run the ExplainGate skill in BATCH mode — quiz the HUMAN on this
