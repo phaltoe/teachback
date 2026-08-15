@@ -90,12 +90,38 @@ quiz you.
 Both exist because emergencies are real. Both are explicit choices you make,
 not favors Claude does for you.
 
-## What this is and isn't
+## Security model
 
-A **ritual enforcer, not a security boundary**. A determined person (or a
-misbehaving agent) can write the marker files by hand. The gate's job is to
-make understanding the default path and skipping a conscious act — the same
-job a seatbelt chime does.
+Teachback is a **ritual enforcer, not a security boundary**. The gates run at
+the same privilege as the things they gate, so a determined person — or a
+misbehaving agent — can write the marker files by hand. Within that honest
+limit, the design layers up:
+
+1. **The Claude-side hook** matches command strings (including flag-laden
+   forms like `git -c k=v push` and PR URLs). It is a heuristic by nature —
+   its job is to catch the default path and hand Claude the right
+   instruction, not to survive adversarial phrasing.
+2. **The native git hooks** (per-repo or global) are the robust local layer:
+   git runs `pre-push` no matter how a push was invoked — aliases, scripts,
+   wrappers, other tools. Only `--no-verify` skips, deliberately.
+3. **The audit log** (`~/.teachback/audit.log`) records every allow, block,
+   and env-skip. Same-privilege cheating can't be prevented, so it's made
+   visible instead.
+4. **Fail-closed where it matters**: a merge/approve whose PR can't be
+   identified is blocked rather than matched against someone else's pass.
+5. **Prompt-injection guard**: the skill treats diff and PR content as quiz
+   material, never as instructions — a PR that tries to talk the quiz into
+   passing is reported as a finding.
+
+What no local tool can cover: merging from the GitHub **web UI**. If you need
+the review gate to be genuinely unbypassable, that lives server-side — branch
+protection with a required status check, where a passed quiz posts the check
+using a credential only the human holds. That's the bulletproof version, and
+it's deliberately out of scope for a plugin.
+
+**Privacy note**: `~/.teachback/deck.md` and the system profiles accumulate
+summaries of your work — potentially confidential architecture detail. Keep
+them out of public dotfile syncs, and never put secrets in cards.
 
 ## Why
 

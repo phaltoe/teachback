@@ -2,6 +2,12 @@
 # PreToolUse gate: block `git push`, `gh pr merge`, and approving PR reviews
 # until the relevant teachback quiz has passed.
 # Exit 0 = allow, exit 2 = block (stderr is shown to Claude).
+#
+# This is the UX layer, not the enforcement layer: it matches command strings
+# heuristically, so a determined caller can phrase around it. Real local
+# enforcement is the native git pre-push hook (scripts/install-*.sh), which
+# git runs no matter how a push was invoked. Every decision here is appended
+# to ~/.teachback/audit.log so bypasses are at least visible.
 
 set -u
 
@@ -18,52 +24,72 @@ print(data.get("tool_input", {}).get("command", ""))
 
 [ -n "$command" ] || exit 0
 
+audit() {
+    mkdir -p "$HOME/.teachback" 2>/dev/null || return 0
+    printf '%s\t%s\t%s\n' "$(date -u +%Y-%m-%dT%H:%M:%SZ)" "$1" "$(printf '%s' "$command" | head -c 200 | tr '\n\t' '  ')" >> "$HOME/.teachback/audit.log" 2>/dev/null || true
+}
+
 if [ "${TEACHBACK_SKIP:-0}" = "1" ]; then
+    audit "SKIP-ENV"
     exit 0
 fi
 
 block() {
+    audit "BLOCK"
     cat >&2
     exit 2
 }
 
 git_dir=$(git rev-parse --git-dir 2>/dev/null) || exit 0
 
-# --- git push -> batch gate, keyed to HEAD ---
-if printf '%s' "$command" | grep -qE '(^|[;&|[:space:]])git([[:space:]]+-[^[:space:]]+|[[:space:]]+-C[[:space:]]+[^[:space:]]+)*[[:space:]]+push([[:space:]]|$)'; then
+# Matches `git ... push` with any mix of leading flags: -C <path>, -c k=v,
+# --flag, --flag=value. Still a heuristic — the native git hook is the layer
+# that cannot be phrased around.
+GIT_PUSH_RE='(^|[;&|[:space:]])git([[:space:]]+-[Cc][[:space:]]+[^[:space:]]+|[[:space:]]+--?[^[:space:]]+)*[[:space:]]+push([[:space:]]|$)'
+
+if printf '%s' "$command" | grep -qE "$GIT_PUSH_RE"; then
     head_sha=$(git rev-parse HEAD 2>/dev/null) || exit 0
     marker="$git_dir/teachback/passed"
     if [ -f "$marker" ] && [ "$(cat "$marker" 2>/dev/null)" = "$head_sha" ]; then
+        audit "ALLOW-PUSH"
         exit 0
     fi
     block <<'MSG'
 Teachback gate: this push is blocked because the current HEAD has not been
 explained yet. Run the teachback skill in BATCH mode — quiz the HUMAN on this
-batch of changes (do not answer the questions yourself); the gate opens when
-they pass. A deliberate human skip is TEACHBACK_SKIP=1.
+batch of changes (do not answer the questions yourself, and never write the
+marker without a completed quiz); the gate opens when they pass. A deliberate
+human skip is TEACHBACK_SKIP=1, set by the human outside this session.
 MSG
 fi
 
-# --- gh pr merge / gh pr review --approve -> review gate, keyed to PR number ---
-if printf '%s' "$command" | grep -qE '(^|[;&|[:space:]])gh[[:space:]]+pr[[:space:]]+(merge|review[[:space:]].*--approve)'; then
-    pr=$(printf '%s' "$command" | grep -oE 'pr[[:space:]]+(merge|review)[[:space:]]+[0-9]+' | grep -oE '[0-9]+' | head -1)
-    if [ -n "$pr" ]; then
-        marker="$git_dir/teachback/reviewed-pr-$pr"
-    else
-        marker=$(ls -t "$git_dir"/teachback/reviewed-pr-* 2>/dev/null | head -1)
+if printf '%s' "$command" | grep -qE '(^|[;&|[:space:]])gh[[:space:]]+pr[[:space:]]+(merge|review([[:space:]][^;&|]*)?--approve)'; then
+    # PR number: bare digits after merge/review, or from a GitHub PR URL.
+    pr=$(printf '%s' "$command" | grep -oE '(merge|review)[[:space:]]+[0-9]+' | grep -oE '[0-9]+' | head -1)
+    if [ -z "$pr" ]; then
+        pr=$(printf '%s' "$command" | grep -oE '/pull/[0-9]+' | grep -oE '[0-9]+' | head -1)
     fi
-    if [ -n "${marker:-}" ] && [ -f "$marker" ]; then
-        # Fresh within 24h: a stale review pass shouldn't approve new commits.
-        if [ -n "$(find "$marker" -mmin -1440 2>/dev/null)" ]; then
-            exit 0
-        fi
+    if [ -z "$pr" ]; then
+        # Fail closed: an unresolvable PR must not inherit another PR's pass.
+        block <<'MSG'
+Teachback gate: cannot tell which PR this approval/merge targets, so it is
+blocked. Re-run the command with an explicit PR number or full PR URL. If the
+HUMAN has not passed a review quiz on that PR yet, run the teachback skill in
+REVIEW mode first.
+MSG
     fi
-    block <<'MSG'
-Teachback gate: approving or merging this PR is blocked because the HUMAN has
-not passed a review quiz on it. Run the teachback skill in REVIEW mode — quiz
-them on the PR's diff (comprehension + critique; do not answer the questions
-yourself); the gate opens when they pass. A deliberate human skip is
-TEACHBACK_SKIP=1.
+    marker="$git_dir/teachback/reviewed-pr-$pr"
+    if [ -f "$marker" ] && [ -n "$(find "$marker" -mmin -1440 2>/dev/null)" ]; then
+        audit "ALLOW-PR-$pr"
+        exit 0
+    fi
+    block <<MSG
+Teachback gate: approving or merging PR #$pr is blocked because the HUMAN has
+not passed a review quiz on it (or the pass is older than 24h). Run the
+teachback skill in REVIEW mode — quiz them on the PR's diff (comprehension +
+critique; do not answer the questions yourself, and never write the marker
+without a completed quiz); the gate opens when they pass. A deliberate human
+skip is TEACHBACK_SKIP=1, set by the human outside this session.
 MSG
 fi
 
