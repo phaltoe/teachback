@@ -6,8 +6,8 @@ stay — re-reading doesn't, re-answering does.
 
 ## Selecting cards
 
-Read `~/.teachback/deck.md` (and any system profiles in
-`~/.teachback/systems/`). Prioritize, in order:
+Read `~/.explaingate/deck.md` (and any system profiles in
+`~/.explaingate/systems/`). Prioritize, in order:
 
 1. Cards whose `score:` line lists `taught:` concepts — the human missed
    these once; they fade fastest.

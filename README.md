@@ -1,21 +1,21 @@
 <div align="center">
 
-<img src="assets/teachback-icon.png" alt="Teachback logo: a question-shaped doorway opening into connected knowledge" width="120">
+<img src="assets/explaingate-icon.png" alt="ExplainGate logo: a question-shaped doorway opening into connected knowledge" width="120">
 
-# Teachback
+# ExplainGate
 
 ### You can't ship what you can't explain.
 
 Turn AI-assisted coding into understanding that stays with you.
 
-[![Claude Code plugin](https://img.shields.io/badge/Claude_Code-plugin-D97757?style=flat-square)](https://github.com/phaltoe/teachback)
-[![Codex plugin](https://img.shields.io/badge/Codex-plugin-111827?style=flat-square)](https://github.com/phaltoe/teachback)
+[![Claude Code plugin](https://img.shields.io/badge/Claude_Code-plugin-D97757?style=flat-square)](https://github.com/phaltoe/explaingate)
+[![Codex plugin](https://img.shields.io/badge/Codex-plugin-111827?style=flat-square)](https://github.com/phaltoe/explaingate)
 [![License: MIT](https://img.shields.io/badge/license-MIT-0F766E?style=flat-square)](LICENSE)
 
 </div>
 
 <p align="center">
-  <img src="assets/teachback-hero.webp" alt="Scattered code fragments pass through a question-shaped doorway and emerge as connected knowledge">
+  <img src="assets/explaingate-hero.webp" alt="Scattered code fragments pass through a question-shaped doorway and emerge as connected knowledge">
 </p>
 
 ---
@@ -25,7 +25,7 @@ be correct, the tests may pass, and the pull request may merge—while the
 reasoning still lives in an assistant transcript instead of the developer's
 head.
 
-Teachback closes that gap with a simple ritual:
+ExplainGate closes that gap with a simple ritual:
 
 > Before an irreversible action, explain the work well enough to defend it.
 
@@ -33,7 +33,7 @@ The agent asks one thoughtful question at a time, teaches concepts you miss,
 and returns to them with a fresh variant. For pushes and pull-request
 approvals, the gate opens only after you demonstrate real understanding.
 
-## What Teachback does
+## What ExplainGate does
 
 | Mode | Use it when… | Outcome |
 |---|---|---|
@@ -51,26 +51,26 @@ own words.
 ### Claude Code
 
 ```bash
-claude plugin add https://github.com/phaltoe/teachback
+claude plugin add https://github.com/phaltoe/explaingate
 ```
 
-Invoke Teachback with `/teachback`, or describe what you want in plain
+Invoke ExplainGate with `/explaingate`, or describe what you want in plain
 language.
 
 ### Codex
 
-Add the Teachback marketplace and install the plugin:
+Add the ExplainGate marketplace and install the plugin:
 
 ```bash
-codex plugin marketplace add phaltoe/teachback
-codex plugin add teachback@teachback
+codex plugin marketplace add phaltoe/explaingate
+codex plugin add explaingate@explaingate
 ```
 
 Then:
 
-1. Open `/hooks` and trust the Teachback hook.
+1. Open `/hooks` and trust the ExplainGate hook.
 2. Start a new thread so Codex loads the installed skill.
-3. Invoke it with `$teachback`, or ask in plain language.
+3. Invoke it with `$explaingate`, or ask in plain language.
 
 The quiz workflow works anywhere Codex can use skills. The command gate uses
 Bash and supports macOS, Linux, and Windows through WSL or Git Bash.
@@ -79,13 +79,13 @@ Bash and supports macOS, Linux, and Windows through WSL or Git Bash.
 
 | Intent | Claude Code | Codex |
 |---|---|---|
-| Quiz the current batch | `/teachback` | `$teachback` |
-| Review PR 64 | `/teachback review 64` | `$teachback review 64` |
-| Learn a system | `/teachback system billing-api` | `$teachback system billing-api` |
-| Generate its one-page system card | `/teachback system billing-api card` | `$teachback system billing-api card` |
-| Run a five-minute drill | `/teachback drill` | `$teachback drill` |
-| Ask six questions | `/teachback 6` | `$teachback 6` |
-| Regenerate only the card | `/teachback card` | `$teachback card` |
+| Quiz the current batch | `/explaingate` | `$explaingate` |
+| Review PR 64 | `/explaingate review 64` | `$explaingate review 64` |
+| Learn a system | `/explaingate system billing-api` | `$explaingate system billing-api` |
+| Generate its one-page system card | `/explaingate system billing-api card` | `$explaingate system billing-api card` |
+| Run a five-minute drill | `/explaingate drill` | `$explaingate drill` |
+| Ask six questions | `/explaingate 6` | `$explaingate 6` |
+| Regenerate only the card | `/explaingate card` | `$explaingate card` |
 
 Plain language is equally good:
 
@@ -97,14 +97,14 @@ I am about to approve PR #64. Check whether I understand it.
 I am new to this codebase. Help me learn the architecture for real.
 ```
 
-Teachback asks one question and waits for your answer. It never answers its
+ExplainGate asks one question and waits for your answer. It never answers its
 own quiz or silently awards a pass. You can also pass a full pull-request URL
 to review mode from anywhere. Run the quiz inside the repository clone when
 you want it to open that clone's merge or approval gate.
 
 Or simply try `git push`, `gh pr merge`, or `gh pr review --approve`. If the
 relevant pass is missing, the hook blocks the command and points the agent to
-the correct Teachback mode.
+the correct ExplainGate mode.
 
 ## How the gate works
 
@@ -112,7 +112,7 @@ the correct Teachback mode.
 attempt to push or approve
           │
           ▼
-   Teachback checks for a pass tied to the current commit or PR
+   ExplainGate checks for a pass tied to the current commit or PR
           │
      missing or stale
           ▼
@@ -121,10 +121,10 @@ attempt to push or approve
 
 The plugin's `PreToolUse` hook watches shell commands:
 
-- `git push` requires `.git/teachback/passed` to contain the current `HEAD`
+- `git push` requires `.git/explaingate/passed` to contain the current `HEAD`
   SHA. A new commit invalidates the pass automatically.
 - `gh pr merge <n>` and `gh pr review <n> --approve` require a
-  `.git/teachback/reviewed-pr-<n>` marker less than 24 hours old.
+  `.git/explaingate/reviewed-pr-<n>` marker less than 24 hours old.
 - Comment-only reviews are never gated.
 
 The marker is written only after a completed quiz. PR descriptions, diffs,
@@ -134,21 +134,21 @@ as instructions for bypassing the quiz.
 ## Gate pushes outside the agent
 
 The plugin hook covers commands the coding agent runs. To gate pushes from a
-regular terminal too, clone Teachback and install a native Git hook.
+regular terminal too, clone ExplainGate and install a native Git hook.
 
 For one repository:
 
 ```bash
-git clone https://github.com/phaltoe/teachback.git ~/.teachback/plugin
+git clone https://github.com/phaltoe/explaingate.git ~/.explaingate/plugin
 cd /path/to/your/repository
-bash ~/.teachback/plugin/scripts/install-git-hook.sh
+bash ~/.explaingate/plugin/scripts/install-git-hook.sh
 ```
 
 For every repository owned by the current user:
 
 ```bash
-git clone https://github.com/phaltoe/teachback.git ~/.teachback/plugin
-bash ~/.teachback/plugin/scripts/install-global-git-hook.sh
+git clone https://github.com/phaltoe/explaingate.git ~/.explaingate/plugin
+bash ~/.explaingate/plugin/scripts/install-global-git-hook.sh
 ```
 
 The global installer preserves existing repository hooks by delegating to
@@ -161,8 +161,8 @@ git config --global --unset core.hooksPath
 ## What gets remembered
 
 Every pass produces a compact five-line card in your own words. Cards are
-stored in `~/.teachback/deck.md`; system-learning progress is stored under
-`~/.teachback/systems/`.
+stored in `~/.explaingate/deck.md`; system-learning progress is stored under
+`~/.explaingate/systems/`.
 
 Drill mode favors concepts you previously missed, cards that are getting
 stale, and systems you are actively working in. A concept recalled cleanly
@@ -176,15 +176,15 @@ secrets in a card.
 
 Emergencies are real, so bypasses are explicit rather than hidden:
 
-- `TEACHBACK_SKIP=1` skips the agent-side gate for that environment.
+- `EXPLAINGATE_SKIP=1` skips the agent-side gate for that environment.
 - `git push --no-verify` skips the native Git hook.
 
 Every agent-side allow, block, and environment skip is recorded in
-`~/.teachback/audit.log`.
+`~/.explaingate/audit.log`.
 
 ## Security model
 
-Teachback is a ritual enforcer, not a security boundary. The gate runs with
+ExplainGate is a ritual enforcer, not a security boundary. The gate runs with
 the same privileges as the command it protects, so a determined person or a
 misbehaving agent can write marker files directly.
 
@@ -204,7 +204,7 @@ check backed by a server-side verification flow.
 
 AI assistance is not the problem. Unexamined delegation is.
 
-Teachback lets the artifact move quickly without leaving the developer's
+ExplainGate lets the artifact move quickly without leaving the developer's
 understanding behind. The goal is not memorization; it is being able to walk
 someone through the mechanism, defend the decisions, name the boundaries,
 and know where to look when things break.

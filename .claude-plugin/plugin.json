@@ -1,7 +1,7 @@
 {
-  "name": "teachback",
-  "version": "0.3.0",
-  "description": "You can't ship what you can't explain. Teachback quizzes the human on changes they are pushing, pull requests they are approving, and systems they are learning—and keeps the gate closed until they demonstrate understanding.",
+  "name": "explaingate",
+  "version": "0.4.0",
+  "description": "You can't ship what you can't explain. ExplainGate quizzes the human on changes they are pushing, pull requests they are approving, and systems they are learning—and keeps the gate closed until they demonstrate understanding.",
   "author": {
     "name": "Pedro Altoé"
   },

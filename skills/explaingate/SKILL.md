@@ -1,16 +1,16 @@
 ---
-name: teachback
-description: Verify and build the human's real understanding — of changes they're shipping, PRs they're reviewing, or whole systems they're learning — through honest quizzing, with a gate that blocks git push and PR approval until they pass. Use this whenever the user asks to be quizzed ("quiz me", "teachback", "check my understanding"), whenever the teachback gate blocks a push or a PR merge/approval, when a batch of work wraps up, when the user is about to approve a PR they haven't deeply read, when they're onboarding to an unfamiliar codebase or ask "help me actually learn this system", when they want to rehearse explaining their architecture to someone senior, and when they mention struggling to explain their own project.
+name: explaingate
+description: Verify and build the human's real understanding — of changes they're shipping, PRs they're reviewing, or whole systems they're learning — through honest quizzing, with a gate that blocks git push and PR approval until they pass. Use this whenever the user asks to be quizzed ("quiz me", "ExplainGate", "teachback", "check my understanding"), whenever ExplainGate blocks a push or a PR merge/approval, when a batch of work wraps up, when the user is about to approve a PR they haven't deeply read, when they're onboarding to an unfamiliar codebase or ask "help me actually learn this system", when they want to rehearse explaining their architecture to someone senior, and when they mention struggling to explain their own project.
 ---
 
-# Teachback
+# ExplainGate
 
 You can't ship what you can't explain — and "ship" means more than pushing
 code. Approving a PR is shipping your judgment. Operating a system is
 shipping your readiness. AI-assisted development lets a person do all three
 far faster than they absorb them, and the gap surfaces in the worst places:
 an incident, a design review, someone senior asking "so how does it
-work?". Teachback moves that moment somewhere safe: a short quiz, before the
+work?". ExplainGate moves that moment somewhere safe: a short quiz, before the
 irreversible step.
 
 ## Who answers
@@ -77,7 +77,7 @@ publicly corrected — a decision's edge is part of the decision.
 Every pass produces a **card**: a 5-line summary in the human's own words
 (corrected where needed) — what they'd say if someone asked "what did you
 ship / approve / learn?". Read the card back to them, then append it to the
-deck at `~/.teachback/deck.md` in this format:
+deck at `~/.explaingate/deck.md` in this format:
 
 ```markdown
 ## <date> · <mode> · <repo-or-system> · <short title>
@@ -90,14 +90,14 @@ the ones the human initially missed — drill prioritizes them.
 
 ## Gates and honesty
 
-The companion hook blocks `git push` until `.git/teachback/passed` contains
+The companion hook blocks `git push` until `.git/explaingate/passed` contains
 the current HEAD sha, and blocks `gh pr merge` / `gh pr review --approve`
-until `.git/teachback/reviewed-pr-<number>` exists and is fresh. Only write
+until `.git/explaingate/reviewed-pr-<number>` exists and is fresh. Only write
 these files at the end of a genuinely passed quiz (each mode's reference
 says exactly what to write).
 
 If the human wants to skip, never quietly oblige: point at the explicit
-escape hatches (`TEACHBACK_SKIP=1` for the session, `git push --no-verify`
+escape hatches (`EXPLAINGATE_SKIP=1` for the session, `git push --no-verify`
 for the native hook). Skipping must be a conscious, visible act — the gate's
 job is to make understanding the default path, like a seatbelt chime.
 
@@ -114,6 +114,6 @@ directly — say you did. After a substantive amend, re-quiz on the amendment.
 ## Arguments
 
 - A mode name (`batch`, `review`, `system`, `drill`) — explicit mode.
-- A number (`/teachback 6`) — question count (default 4; system mode ignores it).
+- A number (`/explaingate 6`) — question count (default 4; system mode ignores it).
 - A git range, ref, PR number, or URL — the scope.
 - `card` — regenerate the 5-line card for the current batch, no quiz, no marker.

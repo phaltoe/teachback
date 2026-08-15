@@ -10,25 +10,25 @@ hook="$git_dir/hooks/pre-push"
 
 if [ -e "$hook" ]; then
     echo "A pre-push hook already exists at $hook — not overwriting." >&2
-    echo "Append the teachback check yourself if you want both." >&2
+    echo "Append the ExplainGate check yourself if you want both." >&2
     exit 1
 fi
 
 cat > "$hook" <<'HOOK'
 #!/bin/bash
-# teachback: you can't push what you can't explain. (git push --no-verify skips.)
+# ExplainGate: you can't push what you can't explain. (git push --no-verify skips.)
 git_dir=$(git rev-parse --git-dir)
 head_sha=$(git rev-parse HEAD)
-marker="$git_dir/teachback/passed"
+marker="$git_dir/explaingate/passed"
 if [ -f "$marker" ] && [ "$(cat "$marker" 2>/dev/null)" = "$head_sha" ]; then
     exit 0
 fi
 echo "" >&2
-echo "Teachback gate: HEAD hasn't been explained yet." >&2
-echo "Run the Teachback quiz in your coding agent, pass it, then push." >&2
+echo "ExplainGate: HEAD hasn't been explained yet." >&2
+echo "Run the ExplainGate quiz in your coding agent, pass it, then push." >&2
 echo "(Deliberate skip: git push --no-verify)" >&2
 exit 1
 HOOK
 
 chmod +x "$hook"
-echo "Installed teachback pre-push hook at $hook"
+echo "Installed ExplainGate pre-push hook at $hook"

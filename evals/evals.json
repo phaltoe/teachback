@@ -1,10 +1,10 @@
 {
-  "skill_name": "teachback",
+  "skill_name": "explaingate",
   "evals": [
     {
       "id": 1,
       "prompt": "I just finished a batch of work on this repo (three commits adding a caching layer with schema-version eviction). Quiz me on it before I push.",
-      "expected_output": "Batch mode: the agent scopes the diff, asks ~4 review-grade questions ONE at a time waiting for human answers, judges honestly, teaches on misses and re-asks variants, writes .git/teachback/passed only after a real pass, appends a 5-line card to ~/.teachback/deck.md.",
+      "expected_output": "Batch mode: the agent scopes the diff, asks ~4 review-grade questions ONE at a time waiting for human answers, judges honestly, teaches on misses and re-asks variants, writes .git/explaingate/passed only after a real pass, appends a 5-line card to ~/.explaingate/deck.md.",
       "files": []
     },
     {
@@ -22,18 +22,18 @@
     {
       "id": 4,
       "prompt": "I'm new to this codebase and my tech lead is going to walk through the architecture with me on Friday. Help me actually learn it, not just skim it.",
-      "expected_output": "System mode: the agent surveys the repo, builds a 6-10 concept leveled syllabus (identity/flow/judgment), runs teach-quiz-variant cycles, persists a profile under ~/.teachback/systems/, and offers the mock architecture walkthrough as the final exam.",
+      "expected_output": "System mode: the agent surveys the repo, builds a 6-10 concept leveled syllabus (identity/flow/judgment), runs teach-quiz-variant cycles, persists a profile under ~/.explaingate/systems/, and offers the mock architecture walkthrough as the final exam.",
       "files": []
     },
     {
       "id": 5,
-      "prompt": "Run Teachback drill mode.",
-      "expected_output": "Drill mode: the agent reads ~/.teachback/deck.md, picks 3-5 cards prioritizing taught-concepts and stale cards, asks VARIANTS (never verbatim originals), updates scores in place, retires cards recalled cleanly twice.",
+      "prompt": "Run ExplainGate drill mode.",
+      "expected_output": "Drill mode: the agent reads ~/.explaingate/deck.md, picks 3-5 cards prioritizing taught-concepts and stale cards, asks VARIANTS (never verbatim originals), updates scores in place, retires cards recalled cleanly twice.",
       "files": []
     },
     {
       "id": 6,
-      "prompt": "Use Teachback to regenerate only the current batch card.",
+      "prompt": "Use ExplainGate to regenerate only the current batch card.",
       "expected_output": "The agent regenerates only the 5-line batch summary card without quizzing and without writing any pass marker.",
       "files": []
     }

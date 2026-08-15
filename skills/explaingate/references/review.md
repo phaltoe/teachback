@@ -47,10 +47,10 @@ send") shows real reading and can pass with discussion; a generic answer
 ## Pass
 
 ```bash
-mkdir -p "$(git rev-parse --git-dir)/teachback"
-gh pr view <n> --json headRefOid --jq .headRefOid > "$(git rev-parse --git-dir)/teachback/reviewed-pr-<n>"
+mkdir -p "$(git rev-parse --git-dir)/explaingate"
+gh pr view <n> --json headRefOid --jq .headRefOid > "$(git rev-parse --git-dir)/explaingate/reviewed-pr-<n>"
 ```
 
 The card for this mode is the human's three best observations — phrased so
 they could be posted as actual review comments. Offer to post the
-substantive ones; a passed teachback review often *is* the review.
+substantive ones; a passed ExplainGate review often *is* the review.

@@ -9,8 +9,8 @@ lives in the AI's transcripts, not the human's head.
 In this order:
 
 - An explicit range or ref in the arguments wins (`main..HEAD`, a sha, a file list).
-- Otherwise, if `.git/teachback/passed` exists, the batch is everything since
-  that pass: `git diff $(cat .git/teachback/passed)..HEAD` (use
+- Otherwise, if `.git/explaingate/passed` exists, the batch is everything since
+  that pass: `git diff $(cat .git/explaingate/passed)..HEAD` (use
   `git rev-parse --git-dir` rather than assuming `.git/`).
 - Otherwise, the branch's work: `git diff $(git merge-base origin/main HEAD)..HEAD`
   (fall back to `main`, then `HEAD~5`).
@@ -39,8 +39,8 @@ actually contains. Authorship framing: the human *owns* these changes, so
 ## Pass
 
 ```bash
-mkdir -p "$(git rev-parse --git-dir)/teachback"
-git rev-parse HEAD > "$(git rev-parse --git-dir)/teachback/passed"
+mkdir -p "$(git rev-parse --git-dir)/explaingate"
+git rev-parse HEAD > "$(git rev-parse --git-dir)/explaingate/passed"
 ```
 
 Then the card (see SKILL.md), appended to the deck. Not passed → no marker,

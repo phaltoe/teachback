@@ -1,0 +1,7 @@
+interface:
+  display_name: "ExplainGate"
+  short_description: "Understand code before you ship it"
+  default_prompt: "Use $explaingate to quiz me on this branch before I push."
+  icon_small: "./assets/explaingate-icon.png"
+  icon_large: "./assets/explaingate-icon.png"
+  brand_color: "#D97706"

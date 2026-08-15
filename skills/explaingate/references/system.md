@@ -33,7 +33,7 @@ Distill a **syllabus** of 6–10 concepts across three levels:
 
 ## 2. Check the profile, then teach-and-quiz
 
-Keep a per-system profile at `~/.teachback/systems/<name>.md`:
+Keep a per-system profile at `~/.explaingate/systems/<name>.md`:
 
 ```markdown
 # <system name> · <repo path or url>
