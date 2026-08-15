@@ -7,8 +7,8 @@
     {
       "name": "explaingate",
       "source": "./",
-      "description": "You can't ship what you can't explain. Quizzes the human — on batches before git push, on PRs before approval, on systems and documents while learning — with spaced repetition, and gates the irreversible step until they pass."
+      "description": "You can't ship what you can't explain. Quizzes the human on work they ship, review, or learn; turns every completed session into a visual artifact; uses spaced repetition; and gates irreversible steps until they pass."
     }
   ],
-  "description": "ExplainGate — quizzes that gate shipping on understanding, with spaced repetition."
+  "description": "ExplainGate — visual learning artifacts, honest quizzes, spaced repetition, and gates that make understanding the path to shipping."
 }

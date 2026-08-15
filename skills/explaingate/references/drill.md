@@ -76,3 +76,9 @@ strong signal — say so, and consider fast-tracking the card up a box.
 All state lives on the card's state line (`box`, `due`, `history`) — update
 it in place; never append duplicate cards for the same concept. If a drill
 reveals two cards covering the same concept, merge them and say so.
+
+Render the visual artifact defined in `artifacts.md` after every completed
+standard drill or concept descent. Show the retrieval path, cards reviewed,
+clean recalls and misses, newly exposed gaps, corrected answers, and next due
+dates. Use honest counts only; if nothing is due and no drill occurs, say so
+and do not manufacture an artifact that implies a completed session.

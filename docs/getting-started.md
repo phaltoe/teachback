@@ -2,7 +2,7 @@
 
 This guide takes you from installation to a first ExplainGate session.
 
-[Documentation](README.md) · [Workflows](workflows.md) · [Gates and data](gates-and-data.md) · [Troubleshooting](troubleshooting.md)
+[Documentation](README.md) · [Visual artifacts](visual-artifacts.md) · [Workflows](workflows.md) · [Gates and data](gates-and-data.md) · [Troubleshooting](troubleshooting.md)
 
 ## What you need
 
@@ -65,9 +65,12 @@ ExplainGate will:
 4. Ask a different question about the same concept.
 5. Write the pass marker only after you demonstrate understanding.
 6. Save a card for later recall.
+7. Create a polished visual artifact and return a link to it.
 
 The default batch session uses about four questions. Short, precise answers
-are welcome; this is not a writing test.
+are welcome; this is not a writing test. The artifact is a self-contained HTML
+page saved under `~/.explaingate/artifacts/`; read [Visual artifacts](visual-artifacts.md)
+for its contents and privacy model.
 
 ## Try another workflow
 

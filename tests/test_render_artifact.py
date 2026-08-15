@@ -1,0 +1,64 @@
+import importlib.util
+import tempfile
+import unittest
+from pathlib import Path
+
+
+SCRIPT = Path(__file__).parents[1] / "skills" / "explaingate" / "scripts" / "render_artifact.py"
+SPEC = importlib.util.spec_from_file_location("render_artifact", SCRIPT)
+MODULE = importlib.util.module_from_spec(SPEC)
+SPEC.loader.exec_module(MODULE)
+
+
+class RenderArtifactTest(unittest.TestCase):
+    def test_renders_self_contained_escaped_document(self):
+        document = MODULE.render(
+            {
+                "title": "Cache <script>alert(1)</script>",
+                "subtitle": "A durable explanation",
+                "mode": "batch",
+                "date": "2026-08-15",
+                "source": "main..HEAD",
+                "mastery": {"state": "passed", "label": "Ready"},
+                "summary": ["Entries are versioned."],
+                "metrics": [{"value": 0, "label": "open gaps"}],
+                "mechanism": [{"label": "Compare", "detail": "Check versions."}],
+                "insights": [{"tag": "Boundary", "title": "Reads", "body": "Batch is unchanged."}],
+                "decisions": [{"choice": "Evict", "why": "Immediate", "scope": "Versioned cache"}],
+                "questions": [{"question": "What differs?", "answer": "The schema version."}],
+                "next_steps": ["Review when due."],
+            }
+        )
+
+        self.assertIn("<!doctype html>", document)
+        self.assertIn("data:image/png;base64,", document)
+        self.assertIn("Cache &lt;script&gt;alert(1)&lt;/script&gt;", document)
+        self.assertIn("<strong>0</strong><span>open gaps</span>", document)
+        self.assertNotIn("<script>alert(1)</script>", document)
+        self.assertNotIn("@@", document)
+        self.assertNotIn("https://cdn", document)
+
+    def test_rejects_missing_required_fields(self):
+        with self.assertRaisesRegex(ValueError, "title and mode are required"):
+            MODULE.render({"title": "Untitled"})
+
+    def test_cli_creates_nested_output(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            input_path = root / "artifact.json"
+            output_path = root / "nested" / "artifact.html"
+            input_path.write_text('{"title":"Flow","mode":"system"}', encoding="utf-8")
+
+            previous_argv = MODULE.sys.argv
+            MODULE.sys.argv = [str(SCRIPT), "--input", str(input_path), "--output", str(output_path)]
+            try:
+                MODULE.main()
+            finally:
+                MODULE.sys.argv = previous_argv
+
+            self.assertTrue(output_path.is_file())
+            self.assertIn("Flow · ExplainGate", output_path.read_text(encoding="utf-8"))
+
+
+if __name__ == "__main__":
+    unittest.main()

@@ -54,3 +54,9 @@ gh pr view <n> --json headRefOid --jq .headRefOid > "$(git rev-parse --git-dir)/
 The card for this mode is the human's three best observations — phrased so
 they could be posted as actual review comments. Offer to post the
 substantive ones; a passed ExplainGate review often *is* the review.
+
+Render the visual artifact defined in `artifacts.md` after the review session.
+Show the PR's behavior flow, riskiest areas, missing evidence or tests, blast
+radius, the scoped verdict, and the human's review-ready observations. If the
+human does not pass, use `review` mastery state and make the unresolved gaps
+visible; do not write the marker.

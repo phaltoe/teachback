@@ -43,6 +43,9 @@ mkdir -p "$(git rev-parse --git-dir)/explaingate"
 git rev-parse HEAD > "$(git rev-parse --git-dir)/explaingate/passed"
 ```
 
-Then the card (see SKILL.md), appended to the deck. Not passed → no marker,
-summarize what needs another look, offer to re-quiz. A closed gate is the
-mechanism working, not a failure state.
+Then append the card (see SKILL.md) to the deck and render the visual artifact
+defined in `artifacts.md`. Make the change mechanism, tradeoffs, boundaries,
+blast radius, and the human's demonstrated answers visually dominant. Not
+passed → no marker, but still render a `developing` artifact that shows what
+landed, what needs another look, and how to continue; offer to re-quiz. A
+closed gate is the mechanism working, not a failure state.

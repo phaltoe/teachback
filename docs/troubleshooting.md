@@ -3,7 +3,7 @@
 Start with the symptom you see. Most problems are an installation refresh,
 hook trust, stale marker, or existing Git-hook configuration.
 
-[Documentation](README.md) · [Getting started](getting-started.md) · [Workflows](workflows.md) · [Gates and data](gates-and-data.md)
+[Documentation](README.md) · [Getting started](getting-started.md) · [Visual artifacts](visual-artifacts.md) · [Workflows](workflows.md) · [Gates and data](gates-and-data.md)
 
 ## The plugin or skill does not appear
 
@@ -106,6 +106,25 @@ The plugin does not sync these files automatically.
 If you upgraded from Teachback, create `~/.explaingate` and copy the old deck
 from `~/.teachback/deck.md` to `~/.explaingate/deck.md`. Pass markers should
 not be copied because they are scoped to repository state and freshness.
+
+## A visual artifact is missing or will not open
+
+List the local output directory:
+
+```bash
+ls ~/.explaingate/artifacts
+```
+
+Ask ExplainGate to regenerate the current visual with `artifact`. The result
+is an ordinary self-contained `.html` file; open it in a modern browser if
+your client does not preview local HTML. If the renderer reports a missing
+script or brand icon, reinstall the latest plugin and start a new session or
+thread.
+
+ExplainGate does not upload artifacts automatically. If you expected a public
+link, first inspect the local page, then explicitly ask to publish it in a
+client that supports hosted sites. See [Visual artifacts](visual-artifacts.md)
+for portability and privacy details.
 
 ## I need to push immediately
 

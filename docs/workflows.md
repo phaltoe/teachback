@@ -3,7 +3,7 @@
 ExplainGate selects a mode from your request and current situation. You can
 name the mode explicitly, but plain language works too.
 
-[Documentation](README.md) · [Getting started](getting-started.md) · [Gates and data](gates-and-data.md) · [Troubleshooting](troubleshooting.md)
+[Documentation](README.md) · [Getting started](getting-started.md) · [Visual artifacts](visual-artifacts.md) · [Gates and data](gates-and-data.md) · [Troubleshooting](troubleshooting.md)
 
 ## Choose a mode
 
@@ -41,6 +41,9 @@ ExplainGate reads the diff and enough surrounding code to ask about:
 
 The default is about four questions. A genuine pass writes a marker tied to
 the current `HEAD`; the next commit makes that marker stale automatically.
+The visual artifact shows the change mechanism, tradeoffs, boundaries, blast
+radius, and demonstrated answers. An unfinished quiz still gets an honest
+`developing` artifact, but no pass marker.
 
 ## Review: understand someone else's pull request
 
@@ -57,7 +60,8 @@ hidden behavior changes, blast radius, and the review comment you would leave.
 
 A pass is tied to the PR number and remains valid for 24 hours. Run the
 session inside the repository clone if you want it to open that clone's merge
-or approval gate.
+or approval gate. The artifact turns the PR flow, risks, missing evidence,
+scoped verdict, and review-ready observations into a visual review record.
 
 ## System: learn a codebase for real
 
@@ -82,7 +86,8 @@ so the next session resumes with the weakest concept. When you are ready,
 ExplainGate can conduct a mock architecture walkthrough as a final exam.
 
 Adding `card` produces a one-page system card with an elevator explanation,
-mechanism diagram, likely questions, scoped decisions, and glossary.
+mechanism diagram, likely questions, scoped decisions, and glossary. It is
+rendered as a private, portable visual artifact by default.
 
 ## Study: absorb a document, webpage, or topic
 
@@ -98,6 +103,9 @@ The source can be a local file, webpage, pasted text, or topic. ExplainGate
 distills four to eight important claims, mechanisms, consequential numbers,
 scope limits, and applications to your work. It quizzes you, teaches gaps,
 then saves surviving concepts as cards with source links.
+
+The artifact organizes the concept map, claims and evidence, numbers,
+boundaries, applications, and corrected answers into one visual study page.
 
 Long sources are split across sessions instead of being superficially covered
 all at once.
@@ -115,6 +123,9 @@ Questions are always variants, never copies of the card's original question.
 A clean recall advances the card through 1, 3, 7, 21, and 45-day intervals. A
 miss returns it to tomorrow and teaches the gap.
 
+Afterward, the artifact shows the retrieval path, clean recalls, misses,
+newly exposed gaps, corrected answers, and next due dates.
+
 Name a concept for a focused descent:
 
 ```text
@@ -126,7 +137,7 @@ The questions move from recall to mechanism, edges, application, and
 connections with other concepts. The descent stops after demonstrating new
 depth or finding a gap worth teaching and carding.
 
-## The two meanings of `card`
+## Cards and artifacts
 
 The scope makes `card` unambiguous:
 
@@ -134,7 +145,11 @@ The scope makes `card` unambiguous:
 |---|---|
 | `card <topic>` | Research or study that topic and create spaced-repetition cards |
 | `system <name> card` | Generate a one-page system card |
-| Bare `card` | Regenerate the current batch summary without another quiz or pass marker |
+| Bare `card` | Regenerate the current batch summary card and visual artifact without another quiz or pass marker |
+| `artifact` | Regenerate only the current or most recent visual artifact without a quiz or pass marker |
+
+Every completed mode renders a self-contained HTML artifact. Learn how it
+works and how to share it safely in [Visual artifacts](visual-artifacts.md).
 
 Next: learn what the hooks store and enforce in
 [Gates and local data](gates-and-data.md).

@@ -77,10 +77,13 @@ card). Fixed structure, one page, no filler:
 5. **A ten-second glossary** — the 5–8 terms of art this system's reviewers
    use unprompted.
 
-Publish it as a shareable page if the environment supports that; otherwise
-write it to the repo (e.g. `docs/system-card.md`). Either way, the card is
-also the syllabus: quiz sessions and the final exam draw from exactly this
-material, so keeping the card current keeps the quiz honest.
+Render it as the visual artifact defined in `artifacts.md`, with the elevator
+spec above the fold and a mechanism-first architecture flow. If the host has
+a native artifact surface, show it there too, but always keep the portable
+HTML copy. Keep it local by default; publishing is a separate action that
+requires explicit approval. The card is also the syllabus: quiz sessions and
+the final exam draw from exactly this material, so keeping the card current
+keeps the quiz honest.
 
 ## 3. The final exam: the walkthrough
 
@@ -98,4 +101,7 @@ Stay in character: follow up, express polite skepticism, drill into vague
 answers. Pass = the human drives the tour. Record the exam result in the
 profile, and write the card — for this mode, the card is the **elevator
 spec**: the 5 lines the human should be able to say cold about this system,
-forever. It goes in the deck AND at the top of the profile.
+forever. It goes in the deck AND at the top of the profile. Render or update
+the visual artifact after every completed session and after the final exam;
+show current concepts, the architecture path, decisions and scopes, strongest
+answers, remaining gaps, and the next syllabus step.

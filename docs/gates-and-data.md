@@ -3,7 +3,7 @@
 ExplainGate makes understanding the normal path before a push, merge, or
 approval. It is a deliberate workflow constraint, not a security sandbox.
 
-[Documentation](README.md) · [Getting started](getting-started.md) · [Workflows](workflows.md) · [Troubleshooting](troubleshooting.md)
+[Documentation](README.md) · [Getting started](getting-started.md) · [Visual artifacts](visual-artifacts.md) · [Workflows](workflows.md) · [Troubleshooting](troubleshooting.md)
 
 ## What the gate checks
 
@@ -54,11 +54,13 @@ Everything is local and human-readable.
 | `~/.explaingate/deck.md` | Spaced-repetition cards and scheduling state |
 | `~/.explaingate/systems/<name>.md` | System syllabus and session progress |
 | `~/.explaingate/studies/<name>.md` | Progress through a long document or topic |
+| `~/.explaingate/artifacts/<timestamp>-<mode>-<name>.html` | Self-contained visual record of a completed session |
 | `~/.explaingate/audit.log` | Agent-hook allow, block, and environment-skip events |
 
-Cards and profiles may contain confidential implementation details. Keep
+Cards, profiles, and artifacts may contain confidential implementation details. Keep
 `~/.explaingate` out of public dotfile repositories, and never store secrets,
-credentials, tokens, or customer data in a card.
+credentials, tokens, or customer data in ExplainGate output. Artifacts stay
+local unless you explicitly approve publishing or uploading one.
 
 ## Spaced-repetition state
 

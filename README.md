@@ -12,7 +12,7 @@ Turn AI-assisted coding into understanding that stays with you.
 [![Codex plugin](https://img.shields.io/badge/Codex-plugin-111827?style=flat-square)](https://github.com/phaltoe/explaingate)
 [![License: MIT](https://img.shields.io/badge/license-MIT-0F766E?style=flat-square)](LICENSE)
 
-[Documentation](docs/README.md) · [Getting started](docs/getting-started.md) · [Workflows](docs/workflows.md) · [Troubleshooting](docs/troubleshooting.md)
+[Documentation](docs/README.md) · [Getting started](docs/getting-started.md) · [Visual artifacts](docs/visual-artifacts.md) · [Workflows](docs/workflows.md) · [Troubleshooting](docs/troubleshooting.md)
 
 </div>
 
@@ -35,6 +35,12 @@ The agent asks one thoughtful question at a time, teaches concepts you miss,
 and returns to them with a fresh variant. For pushes and pull-request
 approvals, the gate opens only after you demonstrate real understanding.
 
+Every completed session becomes a polished visual learning artifact: a
+self-contained page that turns mechanisms, tradeoffs, boundaries, answers,
+and next steps into something you can see, rehearse, print, and share
+deliberately. It works across Claude Code and Codex without depending on a
+proprietary artifact viewer.
+
 ## What ExplainGate does
 
 | Mode | Use it when… | Outcome |
@@ -48,6 +54,9 @@ approvals, the gate opens only after you demonstrate real understanding.
 Wrong answers do not fail the session. They reveal what to teach next. A
 concept passes only after you can answer a new version of the question in your
 own words.
+
+The result is visual in every mode—not a wall of generated prose. See an
+example of what each workflow emphasizes in [Visual artifacts](docs/visual-artifacts.md).
 
 ## Install
 
@@ -86,6 +95,7 @@ Bash and supports macOS, Linux, and Windows through WSL or Git Bash.
 | Start here | What it answers |
 |---|---|
 | **[Getting started](docs/getting-started.md)** | How do I install ExplainGate and complete my first session? |
+| **[Visual artifacts](docs/visual-artifacts.md)** | What does ExplainGate generate, where is it saved, and how can I share it safely? |
 | **[Workflows](docs/workflows.md)** | Which mode should I use, and what happens in each one? |
 | **[Gates and local data](docs/gates-and-data.md)** | What gets blocked, what is stored, and where are the safety limits? |
 | **[Troubleshooting](docs/troubleshooting.md)** | Why is a command still blocked, or why is the plugin not appearing? |
@@ -107,6 +117,7 @@ the whole mental model in about a minute.
 | Go deep on one concept | `/explaingate drill cache-eviction` | `$explaingate drill cache-eviction` |
 | Ask six questions | `/explaingate 6` | `$explaingate 6` |
 | Regenerate only the card | `/explaingate card` | `$explaingate card` |
+| Regenerate only the visual artifact | `/explaingate artifact` | `$explaingate artifact` |
 
 ### Spaced repetition
 
@@ -191,8 +202,10 @@ git config --global --unset core.hooksPath
 
 ## What gets remembered
 
-Every pass produces a compact five-line card in your own words. Cards are
-stored in `~/.explaingate/deck.md`; system-learning progress is stored under
+Every pass produces a compact five-line card in your own words. Every
+completed session also creates a visual artifact under
+`~/.explaingate/artifacts/`. Cards are stored in
+`~/.explaingate/deck.md`; system-learning progress is stored under
 `~/.explaingate/systems/`.
 
 Drill mode serves only cards that are due. It prioritizes recent misses,

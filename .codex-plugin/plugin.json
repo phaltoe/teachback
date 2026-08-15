@@ -1,7 +1,7 @@
 {
   "name": "explaingate",
-  "version": "0.4.0",
-  "description": "Quiz developers on code they are shipping, reviewing, or learning, and keep the gate closed until they demonstrate understanding.",
+  "version": "0.5.0",
+  "description": "Quiz developers on code they are shipping, reviewing, or learning; turn every session into a visual artifact; and keep the gate closed until they demonstrate understanding.",
   "author": {
     "name": "Pedro Altoé"
   },
@@ -20,7 +20,7 @@
   "interface": {
     "displayName": "ExplainGate",
     "shortDescription": "Understand code before you ship it",
-    "longDescription": "ExplainGate turns shipping, reviewing, and onboarding into active learning. It quizzes the human on real code, teaches missed concepts, and keeps local Git operations gated until the human can explain what they are doing.",
+    "longDescription": "ExplainGate turns shipping, reviewing, and onboarding into active learning. It quizzes the human on real material, teaches missed concepts, creates a polished visual artifact for every completed session, and keeps local Git operations gated until the human can explain what they are doing.",
     "developerName": "Pedro Altoé",
     "category": "Productivity",
     "capabilities": [
@@ -31,7 +31,7 @@
     "defaultPrompt": [
       "Quiz me on this branch before I push.",
       "Quiz me before I approve this pull request.",
-      "Teach me this codebase, then quiz me."
+      "Turn this system into a visual learning artifact."
     ],
     "brandColor": "#D97706",
     "composerIcon": "./assets/explaingate-icon.png",

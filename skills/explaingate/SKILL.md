@@ -1,6 +1,6 @@
 ---
 name: explaingate
-description: Verify and build the human's real understanding — of changes they're shipping, PRs they're reviewing, systems they're learning, or documents they need to absorb — through honest quizzing with spaced repetition, and a gate that blocks git push and PR approval until they pass. Use this whenever the user asks to be quizzed ("quiz me", "ExplainGate", "teachback", "check my understanding"), whenever ExplainGate blocks a push or a PR merge/approval, when a batch of work wraps up, when the user is about to approve a PR they haven't deeply read, when they're onboarding to an unfamiliar codebase or ask "help me actually learn this system", when they hand over a document, PDF, or webpage to study ("help me absorb this RFC", "quiz me on this doc"), when they ask for flashcards or spaced repetition on any topic, when cards are due for drill, and when they mention struggling to explain their own project.
+description: Verify and build the human's real understanding — of changes they're shipping, PRs they're reviewing, systems they're learning, or documents they need to absorb — through honest quizzing, visual learning artifacts, spaced repetition, and a gate that blocks git push and PR approval until they pass. Use this whenever the user asks to be quizzed ("quiz me", "ExplainGate", "teachback", "check my understanding"), asks for a visual artifact or explanation card, whenever ExplainGate blocks a push or a PR merge/approval, when a batch of work wraps up, when the user is about to approve a PR they haven't deeply read, when they're onboarding to an unfamiliar codebase or ask "help me actually learn this system", when they hand over a document, PDF, or webpage to study ("help me absorb this RFC", "quiz me on this doc"), when they ask for flashcards or spaced repetition on any topic, when cards are due for drill, and when they mention struggling to explain their own project.
 ---
 
 # ExplainGate
@@ -41,7 +41,8 @@ session-start note that cards are due → drill.
 
 Read the mode's reference file before running it — each defines its scope,
 its question style, its gate, and its artifacts. The mechanics below are
-shared by every mode.
+shared by every mode. Also read `references/artifacts.md` before completing
+any mode; it defines the visual output contract.
 
 ## Shared quiz mechanics
 
@@ -74,6 +75,21 @@ X over Y"), always quiz the *scope*: "for which data / cases is that true,
 and where does it stop being true?" Unscoped conclusions are how people get
 publicly corrected — a decision's edge is part of the decision.
 
+## Visual artifacts
+
+Every completed mode makes understanding visible. After the live quiz or
+requested card is complete, render a polished, self-contained HTML artifact
+at `~/.explaingate/artifacts/` using `scripts/render_artifact.py`, then return
+a clickable link. The artifact records the human's demonstrated or corrected
+understanding; it never replaces the live, one-question-at-a-time quiz.
+
+If the host supports a native artifact or interactive visualization, present
+the same material there too. Always keep the portable HTML copy so the result
+works in Codex CLI, IDEs, terminals, and outside the originating client. Keep
+artifacts private by default and never publish or upload one without explicit
+approval. Follow `references/artifacts.md` for the schema, visual standard,
+mode-specific composition, and privacy rules.
+
 ## Cards and the deck
 
 Every pass produces a **card**: a question it fronts, and answer material in
@@ -95,6 +111,10 @@ mutates it. Concepts the human had to be taught are noted in `history` as
 `taught: <concept>` — drill prioritizes them. Batch/review/system passes may
 also produce their traditional 5-line summary card; give it a `Q:` like "what
 did this batch change and why?" so it drills like everything else.
+
+The Markdown card is compact scheduling state for future recall. The HTML
+artifact is the visual, human-facing explanation of the completed session.
+Create both when a workflow calls for a card.
 
 ## Gates and honesty
 
@@ -127,4 +147,5 @@ directly — say you did. After a substantive amend, re-quiz on the amendment.
 - `drill <concept>` — focused descent on one concept (recall → mechanism → edges → application → connection).
 - `study <path|url|topic>` — absorb material and card it into the deck.
 - `card <topic>` — research the topic and mint deck cards for it (a short study session).
-- `card` (bare) — regenerate the summary card for the current batch, no quiz, no marker.
+- `artifact` — regenerate a visual artifact for the current or most recent scope, no quiz and no marker.
+- `card` (bare) — regenerate the current batch's summary card and visual artifact, no quiz and no marker.

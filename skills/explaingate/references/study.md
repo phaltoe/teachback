@@ -51,3 +51,9 @@ the source link is for going deeper, not for grading.
 Cards start at box 1, due tomorrow, like everywhere else. From there the
 drill schedule owns them: the doc read once, then retrieved at 1, 3, 7, 21,
 45 days, is the difference between "I read that RFC" and knowing it.
+
+After the session, render the visual artifact defined in `artifacts.md`.
+Organize it around the concept map or mechanism, claims and evidence,
+consequential numbers, explicit scope limits, application to the human's
+work, corrected answers, and source. For a long source, show covered material
+and the next section rather than implying the whole document was mastered.
