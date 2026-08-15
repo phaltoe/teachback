@@ -8,7 +8,10 @@ could justify the approval to the author's face.
 ## Scope
 
 Resolve the PR from the arguments (number or URL) or from the blocked
-command. Pull everything a real reviewer would read:
+command. A URL works from anywhere; if the current directory isn't a clone of
+the PR's repo, say so — the quiz still runs, but the pass marker (and the
+merge gate it opens) lives in the repo's `.git`, so it can only be written
+from inside the clone. Pull everything a real reviewer would read:
 
 ```bash
 gh pr view <n> --json title,body,author,headRefOid,files

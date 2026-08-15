@@ -65,12 +65,19 @@ Undo the global one anytime with `git config --global --unset core.hooksPath`.
 
 ```
 /teachback                  # batch quiz on everything since your last pass
-/teachback review 64        # quiz before approving PR #64
+/teachback review 64        # quiz before approving PR #64 (inside the repo)
+/teachback review https://github.com/org/repo/pull/64   # by URL, from anywhere
 /teachback system csbrain   # start (or resume) learning a system
 /teachback drill            # five-minute retention drill from your deck
 /teachback 6                # six questions
 /teachback card             # just regenerate the 5-line card, no quiz
 ```
+
+Plain language works too — "quiz me on this PR before I approve it: <url>"
+triggers review mode without the slash command. Note the merge/approve gate
+is per-repo: reviewing by URL from outside a clone still runs the quiz, but
+the marker (and the gate it opens) lives in the repo's `.git`, so quiz from
+inside the clone when you intend to merge from it.
 
 Or simply try to `git push` or `gh pr merge` — the gate will tell Claude to
 quiz you.
