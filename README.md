@@ -45,11 +45,21 @@ quiz — and never to answer its own questions. The human answers, always.
 claude plugin add https://github.com/phaltoe/teachback
 ```
 
-Optionally gate pushes from a plain terminal too (not just Claude's):
+Installing the plugin is user-scoped: the gates apply in **every Claude Code
+session and every repo** for this user automatically.
+
+To also gate pushes from a plain terminal (outside Claude), pick one:
 
 ```bash
+# one repo
 cd your-repo && bash <plugin-path>/scripts/install-git-hook.sh
+
+# ALL repos for this user (sets git's global core.hooksPath;
+# delegates to repo-local hooks like husky so nothing breaks)
+bash <plugin-path>/scripts/install-global-git-hook.sh
 ```
+
+Undo the global one anytime with `git config --global --unset core.hooksPath`.
 
 ## Usage
 
