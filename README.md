@@ -83,9 +83,22 @@ Bash and supports macOS, Linux, and Windows through WSL or Git Bash.
 | Review PR 64 | `/explaingate review 64` | `$explaingate review 64` |
 | Learn a system | `/explaingate system billing-api` | `$explaingate system billing-api` |
 | Generate its one-page system card | `/explaingate system billing-api card` | `$explaingate system billing-api card` |
-| Run a five-minute drill | `/explaingate drill` | `$explaingate drill` |
+| Study a document, PDF, or webpage | `/explaingate study docs/rfc.pdf` | `$explaingate study docs/rfc.pdf` |
+| Make cards about a specific topic | `/explaingate card retry-logic` | `$explaingate card retry-logic` |
+| Run a five-minute drill (due cards) | `/explaingate drill` | `$explaingate drill` |
+| Go deep on one concept | `/explaingate drill cache-eviction` | `$explaingate drill cache-eviction` |
 | Ask six questions | `/explaingate 6` | `$explaingate 6` |
 | Regenerate only the card | `/explaingate card` | `$explaingate card` |
+
+### Spaced repetition
+
+Every pass mints a card into `~/.explaingate/deck.md` with a Leitner-box
+schedule: recalled cleanly, a card comes back in 1 → 3 → 7 → 21 → 45 days;
+missed, it resets to tomorrow. Two clean recalls at the top box retire it.
+Drills only serve **due** cards and never re-ask a question verbatim — always
+a variant, because remembering an answer's shape is not the same as
+understanding it. A session-start hook mentions when cards are due, so the
+habit doesn't depend on remembering to have it.
 
 Plain language is equally good:
 

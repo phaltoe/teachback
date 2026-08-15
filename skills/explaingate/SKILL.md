@@ -1,6 +1,6 @@
 ---
 name: explaingate
-description: Verify and build the human's real understanding — of changes they're shipping, PRs they're reviewing, or whole systems they're learning — through honest quizzing, with a gate that blocks git push and PR approval until they pass. Use this whenever the user asks to be quizzed ("quiz me", "ExplainGate", "teachback", "check my understanding"), whenever ExplainGate blocks a push or a PR merge/approval, when a batch of work wraps up, when the user is about to approve a PR they haven't deeply read, when they're onboarding to an unfamiliar codebase or ask "help me actually learn this system", when they want to rehearse explaining their architecture to someone senior, and when they mention struggling to explain their own project.
+description: Verify and build the human's real understanding — of changes they're shipping, PRs they're reviewing, systems they're learning, or documents they need to absorb — through honest quizzing with spaced repetition, and a gate that blocks git push and PR approval until they pass. Use this whenever the user asks to be quizzed ("quiz me", "ExplainGate", "teachback", "check my understanding"), whenever ExplainGate blocks a push or a PR merge/approval, when a batch of work wraps up, when the user is about to approve a PR they haven't deeply read, when they're onboarding to an unfamiliar codebase or ask "help me actually learn this system", when they hand over a document, PDF, or webpage to study ("help me absorb this RFC", "quiz me on this doc"), when they ask for flashcards or spaced repetition on any topic, when cards are due for drill, and when they mention struggling to explain their own project.
 ---
 
 # ExplainGate
@@ -30,12 +30,14 @@ Pick the mode from the arguments or the situation; when ambiguous, ask.
 | **batch** | The human is shipping a batch of their own (often AI-assisted) work; the push gate points here. | `references/batch.md` |
 | **review** | The human is about to approve or merge someone else's PR; the merge/approve gate points here. | `references/review.md` |
 | **system** | No diff — the human is learning a codebase, service, or architecture, or rehearsing to explain it. | `references/system.md` |
-| **drill** | Retention: resurface old cards as variant questions before they fade. | `references/drill.md` |
+| **study** | The human hands over material to absorb — a document, PDF, webpage, pasted text, or a bare topic to research and card. | `references/study.md` |
+| **drill** | Retention: due cards return on a spaced-repetition schedule, as variants; also focused descents on one concept. | `references/drill.md` |
 
 Cues: a blocked `git push` → batch. A blocked `gh pr merge`/approve, or a PR
-number/URL → review. "I'm new to this repo", "help me learn X", "Salim is
-going to ask me about this" → system. "drill", "review my cards", or a week
-since the last drill → drill.
+number/URL → review. "I'm new to this repo", "help me learn X", "my tech
+lead is going to ask me about this" → system. A file path, URL, or "absorb
+this doc / make cards about X" → study. "drill", "what's due", or a
+session-start note that cards are due → drill.
 
 Read the mode's reference file before running it — each defines its scope,
 its question style, its gate, and its artifacts. The mechanics below are
@@ -74,19 +76,25 @@ publicly corrected — a decision's edge is part of the decision.
 
 ## Cards and the deck
 
-Every pass produces a **card**: a 5-line summary in the human's own words
-(corrected where needed) — what they'd say if someone asked "what did you
-ship / approve / learn?". Read the card back to them, then append it to the
-deck at `~/.explaingate/deck.md` in this format:
+Every pass produces a **card**: a question it fronts, and answer material in
+the human's own words (corrected where needed). Read the card back to them,
+then append it to the deck at `~/.explaingate/deck.md`:
 
 ```markdown
-## <date> · <mode> · <repo-or-system> · <short title>
-score: <clean pass | taught: concept-a, concept-b>
-<the 5 lines>
+## <short title> · <mode> · <repo-system-or-source>
+added: <date> · box: 1 · due: <date+1> · history:
+src: <file path or URL, when the card came from a document>
+Q: <the question this card fronts>
+<answer material — 1-5 lines in the human's words, self-contained enough
+to grade a recall without reopening the source>
 ```
 
-The deck is what `drill` mode feeds on. Concepts listed after `taught:` are
-the ones the human initially missed — drill prioritizes them.
+The `box`/`due`/`history` state line drives spaced repetition — the schedule
+and update rules live in `references/drill.md`, which is the only place that
+mutates it. Concepts the human had to be taught are noted in `history` as
+`taught: <concept>` — drill prioritizes them. Batch/review/system passes may
+also produce their traditional 5-line summary card; give it a `Q:` like "what
+did this batch change and why?" so it drills like everything else.
 
 ## Gates and honesty
 
@@ -113,7 +121,10 @@ directly — say you did. After a substantive amend, re-quiz on the amendment.
 
 ## Arguments
 
-- A mode name (`batch`, `review`, `system`, `drill`) — explicit mode.
-- A number (`/explaingate 6`) — question count (default 4; system mode ignores it).
-- A git range, ref, PR number, or URL — the scope.
-- `card` — regenerate the 5-line card for the current batch, no quiz, no marker.
+- A mode name (`batch`, `review`, `system`, `study`, `drill`) — explicit mode.
+- A number (`/explaingate 6`) — question count (default 4; system and study modes pace themselves).
+- A git range, ref, PR number, or URL — the scope (a non-GitHub URL or file path → study mode).
+- `drill <concept>` — focused descent on one concept (recall → mechanism → edges → application → connection).
+- `study <path|url|topic>` — absorb material and card it into the deck.
+- `card <topic>` — research the topic and mint deck cards for it (a short study session).
+- `card` (bare) — regenerate the summary card for the current batch, no quiz, no marker.
