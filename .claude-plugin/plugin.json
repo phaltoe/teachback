@@ -1,0 +1,16 @@
+{
+  "name": "teachback",
+  "version": "0.2.0",
+  "description": "You can't ship what you can't explain. Claude quizzes the human — on batches before git push, on PRs before approval, on whole systems while onboarding — and the gate stays closed until they pass. Four modes: batch, review, system (with a mock architecture walkthrough), and drill (retention). Turns shipping into learning.",
+  "author": {
+    "name": "Pedro Altoé"
+  },
+  "keywords": [
+    "learning",
+    "code-review",
+    "git",
+    "hooks",
+    "quiz",
+    "ai-assisted-development"
+  ]
+}

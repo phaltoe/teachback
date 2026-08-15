@@ -1,0 +1,73 @@
+# System mode — learning a codebase for real
+
+No diff here. The human is onboarding to an unfamiliar system, or — the
+scenario this plugin was born from — they *built* a system with heavy AI
+assistance and need the understanding to catch up to the artifact before
+someone senior walks them through their own architecture.
+
+This mode is a study program, not a single quiz. It persists progress and
+resumes across sessions. There is no gate — you can't block someone from
+being new — but there is a final exam.
+
+## 1. Survey and build the syllabus
+
+Explore the system the way a strong engineer would on day one: README,
+architecture docs, the build/deploy config (what actually runs where), entry
+points, the dependency manifest (what frameworks — by name), the test layout,
+recent git history for what's actively changing. Don't read everything; read
+enough to know what matters.
+
+Distill a **syllabus** of 6–10 concepts across three levels:
+
+- **L1 — identity.** What *is* this thing, categorically? What is it built
+  with (framework names!), where does it run, who calls it, what calls what?
+  The "what is Mangum?" tier — the questions that are most embarrassing to
+  miss and cheapest to fix.
+- **L2 — flow.** The main data/request paths end to end. Where state lives.
+  What the batch/async parts are versus the live parts. How a change gets
+  from a laptop to production.
+- **L3 — judgment.** The decisions and their scopes (what was chosen over
+  what, and where the choice stops applying). Failure modes: what breaks
+  first, where you'd look. The vocabulary a senior engineer would use
+  unprompted.
+
+## 2. Check the profile, then teach-and-quiz
+
+Keep a per-system profile at `~/.teachback/systems/<name>.md`:
+
+```markdown
+# <system name> · <repo path or url>
+syllabus: <the 6-10 concepts, one line each, with level>
+## sessions
+- <date>: covered <concepts>; solid: <...>; taught: <...>; next: <...>
+```
+
+If a profile exists, start by re-asking a variant of the weakest concept from
+last time — retention first, then new ground.
+
+Each session: pick 2–4 concepts (in level order), and for each run a short
+**teach → quiz → variant** cycle. Teach concisely with the real code on
+screen — open the actual entry point, the actual config line. Then quiz. Then,
+a few minutes later, the variant. Update the profile at the end of every
+session, including a `next:` pointer so the following session starts warm.
+
+Sessions should be 15–20 minutes. Depth beats coverage: three concepts the
+human can defend beat eight they can recite.
+
+## 3. The final exam: the walkthrough
+
+When the profile shows all levels covered and recent sessions mostly clean,
+offer the exam. You play the skeptical senior engineer who has just cloned
+the repo: open real files, share what you see, and ask live —
+
+- "Walk me through what happens when a request comes in."
+- "What framework is this? Why that one?"
+- "Where's the LLM in this? Who provides the model?"
+- "What's this adapter in the entry point for?"
+- "If I wanted to add <plausible feature>, where does it go and what does it break?"
+
+Stay in character: follow up, express polite skepticism, drill into vague
+answers. Pass = the human drives the tour. Record the exam result in the
+profile, and write the card — for this mode, the card is the **elevator
+spec**: the 5 lines the human should be able to say cold about this system,
+forever. It goes in the deck AND at the top of the profile.
