@@ -116,6 +116,10 @@ MSG
         # only one).
         current_head=$(gh pr view "$pr" --json headRefOid --jq .headRefOid 2>/dev/null || true)
         marker_head=$(cat "$marker" 2>/dev/null)
+        # Both strings reach the agent via the block message: anything that
+        # isn't sha-shaped is treated as absent rather than echoed.
+        printf '%s' "$current_head" | grep -qE '^[0-9a-f]{6,40}$' || current_head=""
+        printf '%s' "$marker_head" | grep -qE '^[0-9a-f]{6,40}$' || marker_head="(unreadable)"
         if [ -z "$current_head" ] || [ "$marker_head" = "$current_head" ]; then
             audit "ALLOW-PR-$pr"
             exit 0

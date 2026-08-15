@@ -32,7 +32,11 @@ raw=$(printf '%s' "$repo" | sed -E 's#(git\+)?https?://github.com/##; s#\.git$##
 
 latest=$(curl -m 2 -fsSL "https://raw.githubusercontent.com/$raw/main/.claude-plugin/plugin.json" 2>/dev/null \
     | python3 -c 'import json,sys; print(json.load(sys.stdin).get("version",""))' 2>/dev/null) || exit 0
-[ -n "$latest" ] || exit 0
+
+# Both strings end up in the agent's context: refuse anything that isn't a
+# plain version, so a hostile manifest can't inject instructions here.
+printf '%s' "$latest" | grep -qE '^[0-9]+\.[0-9]+\.[0-9]+([.+-][0-9A-Za-z.-]+)?$' || exit 0
+printf '%s' "$installed" | grep -qE '^[0-9]+\.[0-9]+\.[0-9]+([.+-][0-9A-Za-z.-]+)?$' || exit 0
 
 if [ "$latest" != "$installed" ]; then
     echo "ExplainGate: installed version $installed, but $latest is on main. Suggest the human runs: claude plugin marketplace update explaingate && claude plugin update explaingate@explaingate (then restart the session)."

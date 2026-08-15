@@ -52,7 +52,7 @@ SAVED_PATH=$PATH
 export PATH="$WORK/bin:/usr/bin:/bin"
 mkdir -p "$WORK/bin"
 check "merge without review"         2 "$(payload 'gh pr merge 7 --squash')"
-printf 'shaAAA' > .git/explaingate/reviewed-pr-7
+printf 'aaaa111122223333' > .git/explaingate/reviewed-pr-7
 check "merge with review, offline"   0 "$(payload 'gh pr merge 7 --squash')"
 check "merge other pr"               2 "$(payload 'gh pr merge 8 --squash')"
 check "merge no number fails closed" 2 "$(payload 'gh pr merge --squash')"
@@ -62,12 +62,12 @@ check "comment review not gated"     0 "$(payload 'gh pr review 7 --comment -b o
 # --- review gate, gh shim (head sha decides) ---
 cat > "$WORK/bin/gh" <<'SHIM'
 #!/bin/bash
-echo "${FAKE_HEAD:-shaAAA}"
+echo "${FAKE_HEAD:-aaaa111122223333}"
 SHIM
 chmod +x "$WORK/bin/gh"
-export FAKE_HEAD=shaAAA
+export FAKE_HEAD=aaaa111122223333
 check "merge, head unchanged"        0 "$(payload 'gh pr merge 7 --squash')"
-export FAKE_HEAD=shaBBB
+export FAKE_HEAD=bbbb444455556666
 check "merge, head moved"            2 "$(payload 'gh pr merge 7 --squash')"
 export PATH=$SAVED_PATH
 
