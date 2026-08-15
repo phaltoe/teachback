@@ -29,8 +29,9 @@ check() {
 
 payload() { printf '{"tool_input":{"command":"%s"}}' "$1"; }
 
-cd "$WORK"
-git init -q repo && cd repo
+cd "$WORK" || exit 1
+git init -q repo
+cd repo || exit 1
 git -c user.email=t@t -c user.name=t commit -q --allow-empty -m start
 
 # --- push gate ---
