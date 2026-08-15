@@ -1,0 +1,21 @@
+{
+  "name": "teachback",
+  "interface": {
+    "displayName": "Teachback"
+  },
+  "plugins": [
+    {
+      "name": "teachback",
+      "source": {
+        "source": "url",
+        "url": "https://github.com/phaltoe/teachback.git",
+        "ref": "main"
+      },
+      "policy": {
+        "installation": "AVAILABLE",
+        "authentication": "ON_INSTALL"
+      },
+      "category": "Productivity"
+    }
+  ]
+}

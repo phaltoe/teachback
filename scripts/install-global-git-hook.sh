@@ -36,7 +36,7 @@ if [ -f "$marker" ] && [ "$(cat "$marker" 2>/dev/null)" = "$head_sha" ]; then
 fi
 echo "" >&2
 echo "Teachback gate: HEAD hasn't been explained yet." >&2
-echo "Ask Claude to run the teachback quiz, pass it, then push." >&2
+echo "Run the Teachback quiz in your coding agent, pass it, then push." >&2
 echo "(Deliberate skip: git push --no-verify)" >&2
 exit 1
 HOOK

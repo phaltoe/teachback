@@ -19,7 +19,7 @@ irreversible step.
 conversation and waits for their typed reply. Do not answer your own
 questions, do not write pass markers without a completed quiz, and do not
 soften grading because the session is long or the human is tired. A hollow
-pass defeats the mechanism, and the person it cheats is your pilot.
+pass defeats the mechanism, and the person it cheats is the user.
 
 ## Modes
 

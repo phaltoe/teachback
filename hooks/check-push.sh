@@ -1,7 +1,7 @@
 #!/bin/bash
 # PreToolUse gate: block `git push`, `gh pr merge`, and approving PR reviews
 # until the relevant teachback quiz has passed.
-# Exit 0 = allow, exit 2 = block (stderr is shown to Claude).
+# Exit 0 = allow, exit 2 = block (stderr is shown to the coding agent).
 #
 # This is the UX layer, not the enforcement layer: it matches command strings
 # heuristically, so a determined caller can phrase around it. Real local
@@ -26,7 +26,9 @@ print(data.get("tool_input", {}).get("command", ""))
 
 audit() {
     mkdir -p "$HOME/.teachback" 2>/dev/null || return 0
-    printf '%s\t%s\t%s\n' "$(date -u +%Y-%m-%dT%H:%M:%SZ)" "$1" "$(printf '%s' "$command" | head -c 200 | tr '\n\t' '  ')" >> "$HOME/.teachback/audit.log" 2>/dev/null || true
+    {
+        printf '%s\t%s\t%s\n' "$(date -u +%Y-%m-%dT%H:%M:%SZ)" "$1" "$(printf '%s' "$command" | head -c 200 | tr '\n\t' '  ')" >> "$HOME/.teachback/audit.log"
+    } 2>/dev/null || true
 }
 
 if [ "${TEACHBACK_SKIP:-0}" = "1" ]; then
