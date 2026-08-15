@@ -82,3 +82,12 @@ standard drill or concept descent. Show the retrieval path, cards reviewed,
 clean recalls and misses, newly exposed gaps, corrected answers, and next due
 dates. Use honest counts only; if nothing is due and no drill occurs, say so
 and do not manufacture an artifact that implies a completed session.
+
+## Deck hygiene
+
+At the start of a drill, glance at the deck's health: if retired cards are
+piling up, move them to `~/.explaingate/deck-archive.md` so the working deck
+stays scannable; if two cards front the same concept under different titles,
+merge them and say so. The deck is a working set, not a journal — the archive
+keeps history without slowing every future drill. (The audit log rotates
+itself; the deck is curated by you, deliberately.)

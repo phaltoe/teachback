@@ -1,6 +1,6 @@
 ---
 name: explaingate
-description: Verify and build the human's real understanding — of changes they're shipping, PRs they're reviewing, systems they're learning, or documents they need to absorb — through honest quizzing, visual learning artifacts, spaced repetition, and a gate that blocks git push and PR approval until they pass. Use this whenever the user asks to be quizzed ("quiz me", "ExplainGate", "teachback", "check my understanding"), asks for a visual artifact or explanation card, whenever ExplainGate blocks a push or a PR merge/approval, when a batch of work wraps up, when the user is about to approve a PR they haven't deeply read, when they're onboarding to an unfamiliar codebase or ask "help me actually learn this system", when they hand over a document, PDF, or webpage to study ("help me absorb this RFC", "quiz me on this doc"), when they ask for flashcards or spaced repetition on any topic, when cards are due for drill, and when they mention struggling to explain their own project.
+description: Quiz the human to verify and build real understanding, with spaced repetition, visual artifacts, and a gate that blocks git push and PR approval until they pass. Use whenever ExplainGate blocks a push or merge/approval; when the user asks to be quizzed ("quiz me", "ExplainGate", "teachback"), asks for flashcards, drills, or a visual explanation card; when a batch wraps up or a PR is about to be approved; when they're learning a codebase or studying a document, PDF, or webpage; when cards are due; or when they mention struggling to explain their own work.
 ---
 
 # ExplainGate
@@ -94,7 +94,8 @@ mode-specific composition, and privacy rules.
 
 Every pass produces a **card**: a question it fronts, and answer material in
 the human's own words (corrected where needed). Read the card back to them,
-then append it to the deck at `~/.explaingate/deck.md`:
+then append it to the deck at `~/.explaingate/deck.md` (all personal state
+honors `EXPLAINGATE_HOME` when set — deck, profiles, studies, audit log):
 
 ```markdown
 ## <short title> · <mode> · <repo-system-or-source>

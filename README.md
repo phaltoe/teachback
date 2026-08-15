@@ -129,6 +129,10 @@ a variant, because remembering an answer's shape is not the same as
 understanding it. A session-start hook mentions when cards are due, so the
 habit doesn't depend on remembering to have it.
 
+All personal state — deck, system profiles, study progress, audit log — lives
+under `~/.explaingate` by default; set `EXPLAINGATE_HOME` to move it (for
+example onto a synced folder so your deck follows you between machines).
+
 Plain language is equally good:
 
 ```text
@@ -166,7 +170,11 @@ The plugin's `PreToolUse` hook watches shell commands:
 - `git push` requires `.git/explaingate/passed` to contain the current `HEAD`
   SHA. A new commit invalidates the pass automatically.
 - `gh pr merge <n>` and `gh pr review <n> --approve` require a
-  `.git/explaingate/reviewed-pr-<n>` marker less than 24 hours old.
+  `.git/explaingate/reviewed-pr-<n>` marker less than 24 hours old **and**
+  matching the PR's current head commit — if the author pushes new commits
+  after your quiz, the pass no longer covers them and the gate closes.
+  (Offline, freshness alone decides, so the gate keeps working without
+  network.)
 - Comment-only reviews are never gated.
 
 The marker is written only after a completed quiz. PR descriptions, diffs,

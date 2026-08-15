@@ -1,0 +1,22 @@
+[
+  {"query": "quiz me on this branch before I push it", "should_trigger": true},
+  {"query": "im about to approve PR #212 in the payments repo, check whether i actually understand it first", "should_trigger": true},
+  {"query": "just joined the team that owns order-service, help me actually learn this codebase not just skim the readme", "should_trigger": true},
+  {"query": "here's the design doc my lead wrote (~/Downloads/consistency-rfc.pdf) — I need to absorb it before thursday's review, make me cards", "should_trigger": true},
+  {"query": "whats due today? give me my five minute drill", "should_trigger": true},
+  {"query": "go deep on the retry logic with me, I keep hand-waving it in standups", "should_trigger": true},
+  {"query": "teachback", "should_trigger": true},
+  {"query": "my push got blocked by some explaingate thing, what do I do", "should_trigger": true},
+  {"query": "I built this whole service with AI and honestly couldn't explain half of it if someone asked — fix that", "should_trigger": true},
+  {"query": "make me a one page card for the billing system I can rehearse before the architecture walkthrough", "should_trigger": true},
+  {"query": "push my changes to origin main", "should_trigger": false},
+  {"query": "merge PR #88, it's already approved by two people", "should_trigger": false},
+  {"query": "review this PR for bugs and leave comments on anything suspicious", "should_trigger": false},
+  {"query": "summarize this RFC pdf in 5 bullets for my slack update", "should_trigger": false},
+  {"query": "explain how the cache eviction works in this repo", "should_trigger": false},
+  {"query": "write onboarding docs for new engineers joining the order-service team", "should_trigger": false},
+  {"query": "generate anki flashcards content for my spanish vocabulary list in ~/spanish.csv", "should_trigger": false},
+  {"query": "add a pre-push git hook that runs the linter", "should_trigger": false},
+  {"query": "why did my git push fail with a non-fast-forward error", "should_trigger": false},
+  {"query": "quiz the test suite for flaky tests", "should_trigger": false}
+]

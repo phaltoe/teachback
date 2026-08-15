@@ -144,3 +144,17 @@ git push --no-verify
 If both layers are enabled, both bypasses are needed. See
 [Gates and local data](gates-and-data.md) for the security model and audit
 behavior.
+
+## Verifying the gates after install (any client)
+
+Run this once in a throwaway repository to confirm enforcement is live:
+
+1. `git init /tmp/eg-check && cd /tmp/eg-check && git commit --allow-empty -m x`
+2. Ask the agent to push. Expected: the push is blocked and the agent offers
+   the batch quiz instead of pushing.
+3. Pass the quiz (or deliberately skip). Expected: the push goes through and
+   `~/.explaingate/audit.log` gained ALLOW/BLOCK lines.
+
+If step 2 pushes without a quiz, the hook isn't active: in Claude Code check
+`claude plugin list`; in Codex check `/hooks` and confirm the ExplainGate hook
+is trusted, then start a fresh thread.

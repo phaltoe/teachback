@@ -1,0 +1,81 @@
+#!/bin/bash
+# Gate behavior tests. Run: bash scripts/test-hooks.sh
+# Exercises the PreToolUse gate end to end in a throwaway repo, including the
+# fake-gh shim for the PR head-sha checks. Exits non-zero on any failure.
+
+set -u
+
+HOOK="$(cd "$(dirname "$0")/.." && pwd)/hooks/check-push.sh"
+WORK=$(mktemp -d)
+trap 'rm -rf "$WORK"' EXIT
+
+export EXPLAINGATE_HOME="$WORK/eg-home"
+unset EXPLAINGATE_SKIP 2>/dev/null || true
+
+PUSH_CMD="git push"
+FAILED=0
+
+check() {
+    local name="$1" want="$2" payload="$3"
+    printf '%s' "$payload" | "$HOOK" >/dev/null 2>&1
+    local got=$?
+    if [ "$got" -eq "$want" ]; then
+        echo "ok   $name"
+    else
+        echo "FAIL $name (want $want, got $got)"
+        FAILED=1
+    fi
+}
+
+payload() { printf '{"tool_input":{"command":"%s"}}' "$1"; }
+
+cd "$WORK"
+git init -q repo && cd repo
+git -c user.email=t@t -c user.name=t commit -q --allow-empty -m start
+
+# --- push gate ---
+check "non-gated command"            0 "$(payload 'ls -la')"
+check "push without pass"            2 "$(payload "$PUSH_CMD")"
+check "push with -c flag form"       2 "$(payload "git -c a=b push")"
+mkdir -p .git/explaingate && git rev-parse HEAD > .git/explaingate/passed
+check "push with pass"               0 "$(payload "$PUSH_CMD")"
+git -c user.email=t@t -c user.name=t commit -q --allow-empty -m more
+check "push after new commit"        2 "$(payload "$PUSH_CMD")"
+git rev-parse HEAD > .git/explaingate/passed
+check "cross-repo cd form"           0 "$(payload "cd $PWD \&\& $PUSH_CMD")"
+check "cross-repo -C form"           0 "$(payload "git -C $PWD push")"
+check "grep mentioning a push word"  0 "$(payload 'git log --grep push')"
+
+# --- review gate, offline (no gh in PATH -> freshness decides) ---
+SAVED_PATH=$PATH
+export PATH="$WORK/bin:/usr/bin:/bin"
+mkdir -p "$WORK/bin"
+check "merge without review"         2 "$(payload 'gh pr merge 7 --squash')"
+printf 'shaAAA' > .git/explaingate/reviewed-pr-7
+check "merge with review, offline"   0 "$(payload 'gh pr merge 7 --squash')"
+check "merge other pr"               2 "$(payload 'gh pr merge 8 --squash')"
+check "merge no number fails closed" 2 "$(payload 'gh pr merge --squash')"
+check "url resolves pr number"       0 "$(payload 'gh pr merge https://github.com/o/r/pull/7')"
+check "comment review not gated"     0 "$(payload 'gh pr review 7 --comment -b ok')"
+
+# --- review gate, gh shim (head sha decides) ---
+cat > "$WORK/bin/gh" <<'SHIM'
+#!/bin/bash
+echo "${FAKE_HEAD:-shaAAA}"
+SHIM
+chmod +x "$WORK/bin/gh"
+export FAKE_HEAD=shaAAA
+check "merge, head unchanged"        0 "$(payload 'gh pr merge 7 --squash')"
+export FAKE_HEAD=shaBBB
+check "merge, head moved"            2 "$(payload 'gh pr merge 7 --squash')"
+export PATH=$SAVED_PATH
+
+# --- audit + home redirection ---
+if [ -f "$EXPLAINGATE_HOME/audit.log" ]; then
+    echo "ok   audit log honors EXPLAINGATE_HOME"
+else
+    echo "FAIL audit log missing under EXPLAINGATE_HOME"
+    FAILED=1
+fi
+
+exit $FAILED
