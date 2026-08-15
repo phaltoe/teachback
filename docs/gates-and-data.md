@@ -10,9 +10,12 @@ approval. It is a deliberate workflow constraint, not a security sandbox.
 | Command | Required evidence | When it becomes stale |
 |---|---|---|
 | `git push` | `.git/explaingate/passed` contains the current `HEAD` SHA | Immediately after a new commit |
-| `gh pr merge <n>` | `.git/explaingate/reviewed-pr-<n>` exists | After 24 hours |
-| `gh pr review <n> --approve` | `.git/explaingate/reviewed-pr-<n>` exists | After 24 hours |
+| `gh pr merge <n>` | `.git/explaingate/reviewed-pr-<n>` exists and matches the PR's current head commit | After 24 hours, or as soon as the PR gains new commits |
+| `gh pr review <n> --approve` | `.git/explaingate/reviewed-pr-<n>` exists and matches the PR's current head commit | After 24 hours, or as soon as the PR gains new commits |
 | Comment-only PR review | Nothing; it is not gated | Not applicable |
+
+When GitHub cannot be reached, the head-commit comparison is skipped and the
+24-hour freshness rule alone decides — the gate keeps working offline.
 
 Pass markers are written only after the matching quiz is completed. A pull
 request number or full URL makes the target explicit; an approval with no
@@ -55,7 +58,7 @@ Everything is local and human-readable.
 | `~/.explaingate/systems/<name>.md` | System syllabus and session progress |
 | `~/.explaingate/studies/<name>.md` | Progress through a long document or topic |
 | `~/.explaingate/artifacts/<timestamp>-<mode>-<name>.html` | Self-contained visual record of a completed session |
-| `~/.explaingate/audit.log` | Agent-hook allow, block, and environment-skip events |
+| `~/.explaingate/audit.log` | Agent-hook allow, block, and environment-skip events (self-rotating: the most recent ~1000–2000 events are kept) |
 
 Cards, profiles, and artifacts may contain confidential implementation details. Keep
 `~/.explaingate` out of public dotfile repositories, and never store secrets,

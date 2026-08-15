@@ -94,8 +94,10 @@ mode-specific composition, and privacy rules.
 
 Every pass produces a **card**: a question it fronts, and answer material in
 the human's own words (corrected where needed). Read the card back to them,
-then append it to the deck at `~/.explaingate/deck.md` (all personal state
-honors `EXPLAINGATE_HOME` when set — deck, profiles, studies, audit log):
+then append it to the deck at `~/.explaingate/deck.md`. Before writing any
+ExplainGate state file, resolve the base directory as
+`${EXPLAINGATE_HOME:-~/.explaingate}` — paths in this skill and its references
+are written against the default and are examples, not fixed locations:
 
 ```markdown
 ## <short title> · <mode> · <repo-system-or-source>

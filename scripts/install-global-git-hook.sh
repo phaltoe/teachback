@@ -7,7 +7,7 @@
 
 set -eu
 
-hooks_dir="$HOME/.explaingate/git-hooks"
+hooks_dir="${EXPLAINGATE_HOME:-$HOME/.explaingate}/git-hooks"
 mkdir -p "$hooks_dir"
 
 existing=$(git config --global core.hooksPath || true)

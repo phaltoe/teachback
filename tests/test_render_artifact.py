@@ -59,6 +59,14 @@ class RenderArtifactTest(unittest.TestCase):
             self.assertTrue(output_path.is_file())
             self.assertIn("Flow · ExplainGate", output_path.read_text(encoding="utf-8"))
 
+    def test_omits_sections_absent_from_the_data(self):
+        document = MODULE.render({"title": "Minimal", "mode": "batch", "summary": ["One line."]})
+
+        self.assertIn("One line.", document)
+        for heading in ("How it works", "Ideas worth keeping", "Decisions and boundaries",
+                        "Questions to defend", "What happens next"):
+            self.assertNotIn(heading, document)
+
 
 if __name__ == "__main__":
     unittest.main()

@@ -5,9 +5,14 @@ on:
     branches: [main]
   pull_request:
 
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
 jobs:
   gates:
     runs-on: ubuntu-latest
+    timeout-minutes: 10
     steps:
       - uses: actions/checkout@v4
 
@@ -17,33 +22,5 @@ jobs:
       - name: Gate behavior suite
         run: bash scripts/test-hooks.sh
 
-      - name: Renderer smoke test
-        run: |
-          python3 - <<'EOF'
-          import json, subprocess, pathlib, tempfile
-          data = {"title": "CI smoke", "mode": "batch", "date": "2026-01-01",
-                  "summary": ["a <line> & more"], "mastery": {"state": "passed"},
-                  "questions": [{"question": "Q?", "answer": "A"}]}
-          src = tempfile.mktemp(suffix=".json"); out = tempfile.mktemp(suffix=".html")
-          pathlib.Path(src).write_text(json.dumps(data))
-          subprocess.run(["python3", "scripts/render_artifact.py",
-                          "--input", src, "--output", out], check=True)
-          html = pathlib.Path(out).read_text()
-          assert "&lt;line&gt; &amp; more" in html, "escaping broken"
-          assert "Insights" not in html, "empty section rendered"
-          print("renderer ok")
-          EOF
-
-      - name: Manifests parse and agree
-        run: |
-          python3 - <<'EOF'
-          import json
-          plugin = json.load(open(".claude-plugin/plugin.json"))
-          market = json.load(open(".claude-plugin/marketplace.json"))
-          codex = json.load(open(".codex-plugin/plugin.json"))
-          assert plugin["name"] == "explaingate"
-          assert market["plugins"][0]["name"] == plugin["name"]
-          assert codex["version"] == plugin["version"], (
-              f'version drift: claude {plugin["version"]} vs codex {codex["version"]}')
-          print("manifests ok:", plugin["version"])
-          EOF
+      - name: Python suite (renderer + manifests)
+        run: python3 -m unittest discover -s tests -v

@@ -169,12 +169,9 @@ The plugin's `PreToolUse` hook watches shell commands:
 
 - `git push` requires `.git/explaingate/passed` to contain the current `HEAD`
   SHA. A new commit invalidates the pass automatically.
-- `gh pr merge <n>` and `gh pr review <n> --approve` require a
-  `.git/explaingate/reviewed-pr-<n>` marker less than 24 hours old **and**
-  matching the PR's current head commit — if the author pushes new commits
-  after your quiz, the pass no longer covers them and the gate closes.
-  (Offline, freshness alone decides, so the gate keeps working without
-  network.)
+- `gh pr merge <n>` and `gh pr review <n> --approve` require a fresh
+  review pass covering the PR's current head commit — full rules in
+  [Gates and local data](docs/gates-and-data.md).
 - Comment-only reviews are never gated.
 
 The marker is written only after a completed quiz. PR descriptions, diffs,
@@ -231,8 +228,8 @@ Emergencies are real, so bypasses are explicit rather than hidden:
 - `EXPLAINGATE_SKIP=1` skips the agent-side gate for that environment.
 - `git push --no-verify` skips the native Git hook.
 
-Every agent-side allow, block, and environment skip is recorded in
-`~/.explaingate/audit.log`.
+Agent-side allow, block, and environment-skip events are recorded in
+`~/.explaingate/audit.log` (self-rotating; the most recent events are kept).
 
 ## Security model
 

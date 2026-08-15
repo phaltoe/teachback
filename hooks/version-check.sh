@@ -12,33 +12,35 @@ root="${CLAUDE_PLUGIN_ROOT:-}"
 
 stamp="$EG_HOME/.version-check"
 today=$(date +%Y-%m-%d)
-[ -f "$stamp" ] && [ "$(cat "$stamp" 2>/dev/null)" = "$today" ] && exit 0
+[ "$(cat "$stamp" 2>/dev/null)" = "$today" ] && exit 0
 mkdir -p "$EG_HOME" 2>/dev/null && printf '%s' "$today" > "$stamp" 2>/dev/null
 
-read -r installed repo <<EOF
+# The python emits the version plus an owner/repo slug normalized from the
+# repository field — empty for anything that is not plain github.com, so a
+# fork hosted elsewhere gets silence instead of a doomed fetch.
+read -r installed slug <<EOF
 $(python3 -c '
-import json, sys
+import json, re, sys
 d = json.load(open(sys.argv[1]))
 repo = d.get("repository", "")
 if isinstance(repo, dict):
     repo = repo.get("url", "")
-print(d.get("version", ""), repo)
+repo = re.sub(r"^git\+", "", repo).removesuffix(".git").rstrip("/")
+m = re.fullmatch(r"(?:https?://github\.com/)?([\w.-]+/[\w.-]+)", repo)
+print(d.get("version", ""), m.group(1) if m else "")
 ' "$root/.claude-plugin/plugin.json" 2>/dev/null)
 EOF
-[ -n "${installed:-}" ] && [ -n "${repo:-}" ] || exit 0
+[ -n "$installed" ] && [ -n "$slug" ] || exit 0
 
-raw=$(printf '%s' "$repo" | sed -E 's#(git\+)?https?://github.com/##; s#\.git$##; s#/$##')
-[ -n "$raw" ] || exit 0
-
-latest=$(curl -m 2 -fsSL "https://raw.githubusercontent.com/$raw/main/.claude-plugin/plugin.json" 2>/dev/null \
+latest=$(curl -m 2 -fsSL "https://raw.githubusercontent.com/$slug/main/.claude-plugin/plugin.json" 2>/dev/null \
     | python3 -c 'import json,sys; print(json.load(sys.stdin).get("version",""))' 2>/dev/null) || exit 0
 
 # Both strings end up in the agent's context: refuse anything that isn't a
 # plain version, so a hostile manifest can't inject instructions here.
-printf '%s' "$latest" | grep -qE '^[0-9]+\.[0-9]+\.[0-9]+([.+-][0-9A-Za-z.-]+)?$' || exit 0
-printf '%s' "$installed" | grep -qE '^[0-9]+\.[0-9]+\.[0-9]+([.+-][0-9A-Za-z.-]+)?$' || exit 0
+is_version() { printf '%s' "$1" | grep -qE '^[0-9]+\.[0-9]+\.[0-9]+([.+-][0-9A-Za-z.-]+)?$'; }
+is_version "$latest" && is_version "$installed" || exit 0
 
 if [ "$latest" != "$installed" ]; then
-    echo "ExplainGate: installed version $installed, but $latest is on main. Suggest the human runs: claude plugin marketplace update explaingate && claude plugin update explaingate@explaingate (then restart the session)."
+    echo "ExplainGate: installed version $installed, but $latest is on main. Suggest the human updates the explaingate plugin in their client (Claude Code: claude plugin marketplace update explaingate, then claude plugin update explaingate@explaingate; Codex: codex plugin update explaingate@explaingate), then restarts the session."
 fi
 exit 0
