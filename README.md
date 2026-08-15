@@ -1,5 +1,7 @@
 <div align="center">
 
+<img src="assets/teachback-icon.png" alt="Teachback logo: a question-shaped doorway opening into connected knowledge" width="120">
+
 # Teachback
 
 ### You can't ship what you can't explain.
@@ -11,6 +13,10 @@ Turn AI-assisted coding into understanding that stays with you.
 [![License: MIT](https://img.shields.io/badge/license-MIT-0F766E?style=flat-square)](LICENSE)
 
 </div>
+
+<p align="center">
+  <img src="assets/teachback-hero.webp" alt="Scattered code fragments pass through a question-shaped doorway and emerge as connected knowledge">
+</p>
 
 ---
 

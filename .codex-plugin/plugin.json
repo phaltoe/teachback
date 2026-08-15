@@ -33,6 +33,8 @@
       "Quiz me before I approve this pull request.",
       "Help me learn this codebase through teachback."
     ],
-    "brandColor": "#D97706"
+    "brandColor": "#D97706",
+    "composerIcon": "./assets/teachback-icon.png",
+    "logo": "./assets/teachback-icon.png"
   }
 }
