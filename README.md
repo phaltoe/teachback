@@ -51,10 +51,13 @@ own words.
 ### Claude Code
 
 ```bash
-claude plugin add https://github.com/phaltoe/explaingate
+claude plugin marketplace add phaltoe/explaingate
+claude plugin install explaingate@explaingate
 ```
 
-Invoke ExplainGate with `/explaingate`, or describe what you want in plain
+(Or from inside a session: `/plugin marketplace add phaltoe/explaingate`,
+then `/plugin install explaingate@explaingate`.) Restart the session, then
+invoke ExplainGate with `/explaingate`, or describe what you want in plain
 language.
 
 ### Codex

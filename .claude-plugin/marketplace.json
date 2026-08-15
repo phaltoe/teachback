@@ -1,0 +1,14 @@
+{
+  "name": "explaingate",
+  "owner": {
+    "name": "Pedro Altoé"
+  },
+  "plugins": [
+    {
+      "name": "explaingate",
+      "source": "./",
+      "description": "You can't ship what you can't explain. Quizzes the human — on batches before git push, on PRs before approval, on systems and documents while learning — with spaced repetition, and gates the irreversible step until they pass."
+    }
+  ],
+  "description": "ExplainGate — quizzes that gate shipping on understanding, with spaced repetition."
+}
