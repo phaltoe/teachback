@@ -1,133 +1,208 @@
-# teachback
+<div align="center">
 
-**You can't ship what you can't explain.**
+# Teachback
 
-AI-assisted development has a failure mode nobody warns you about: you ship
-far more than you absorb. The code is good, the tests pass, the PRs merge —
-and then one day someone senior asks you *"so how does it work?"* and
-you realize the knowledge lives in your AI's transcripts, not in your head.
+### You can't ship what you can't explain.
 
-Teachback closes that gap with an enforced ritual: **Claude quizzes you —
-and the irreversible step stays blocked until you pass.** The questions are
-the ones a skeptical senior engineer would ask: how does it work, why this
-way, where does it stop applying, what breaks first.
+Turn AI-assisted coding into understanding that stays with you.
 
-## Four modes
+[![Claude Code plugin](https://img.shields.io/badge/Claude_Code-plugin-D97757?style=flat-square)](https://github.com/phaltoe/teachback)
+[![Codex plugin](https://img.shields.io/badge/Codex-plugin-111827?style=flat-square)](https://github.com/phaltoe/teachback)
+[![License: MIT](https://img.shields.io/badge/license-MIT-0F766E?style=flat-square)](LICENSE)
 
-| Mode | Situation | Gate |
+</div>
+
+---
+
+AI lets us produce code faster than we can absorb it. The implementation may
+be correct, the tests may pass, and the pull request may merge—while the
+reasoning still lives in an assistant transcript instead of the developer's
+head.
+
+Teachback closes that gap with a simple ritual:
+
+> Before an irreversible action, explain the work well enough to defend it.
+
+The agent asks one thoughtful question at a time, teaches concepts you miss,
+and returns to them with a fresh variant. For pushes and pull-request
+approvals, the gate opens only after you demonstrate real understanding.
+
+## What Teachback does
+
+| Mode | Use it when… | Outcome |
 |---|---|---|
-| **batch** | Pushing a batch of your own (often AI-assisted) work | `git push` blocked until you pass, keyed to HEAD |
-| **review** | Approving or merging someone else's PR | `gh pr merge` / `gh pr review --approve` blocked per PR |
-| **system** | Learning a codebase — onboarding, or catching your understanding up to a system your AI built | No gate; a study program with a per-system profile, ending in a mock architecture walkthrough |
-| **drill** | Retention: old cards come back as variant questions before they fade | No gate; five minutes, on demand |
+| **Batch** | You are about to push your own changes | Explain the mechanism, decisions, limits, and blast radius before `git push` |
+| **Review** | You are about to approve or merge someone else's PR | Prove you read critically enough to defend your approval |
+| **System** | You are onboarding or catching up to a system AI helped build | Follow a persistent learning program ending in a mock architecture walkthrough |
+| **Drill** | You want important ideas to survive beyond this week | Revisit old concepts through short, varied retrieval practice |
 
-Wrong answers don't fail you — they get taught, then re-asked as a variant
-later. Passing after being taught is the whole point: that's the
-reinforcement. Every pass ends with a **card**: a 5-line summary in *your*
-words, appended to a deck (`~/.teachback/deck.md`) that drill mode feeds on.
-
-## How the gates work
-
-A PreToolUse hook watches Claude's shell commands:
-
-- `git push` requires `.git/teachback/passed` to contain the current HEAD
-  sha. New commits invalidate it automatically.
-- `gh pr merge <n>` and `gh pr review <n> --approve` require a fresh (<24h)
-  `.git/teachback/reviewed-pr-<n>` marker. Comment-only reviews are never
-  gated.
-
-The skill is instructed to write those markers only after a genuinely passed
-quiz — and never to answer its own questions. The human answers, always.
+Wrong answers do not fail the session. They reveal what to teach next. A
+concept passes only after you can answer a new version of the question in your
+own words.
 
 ## Install
 
-```
+### Claude Code
+
+```bash
 claude plugin add https://github.com/phaltoe/teachback
 ```
 
-Installing the plugin is user-scoped: the gates apply in **every Claude Code
-session and every repo** for this user automatically.
+Invoke Teachback with `/teachback`, or describe what you want in plain
+language.
 
-To also gate pushes from a plain terminal (outside Claude), pick one:
+### Codex
+
+Add the Teachback marketplace and install the plugin:
 
 ```bash
-# one repo
-cd your-repo && bash <plugin-path>/scripts/install-git-hook.sh
-
-# ALL repos for this user (sets git's global core.hooksPath;
-# delegates to repo-local hooks like husky so nothing breaks)
-bash <plugin-path>/scripts/install-global-git-hook.sh
+codex plugin marketplace add phaltoe/teachback
+codex plugin add teachback@teachback
 ```
 
-Undo the global one anytime with `git config --global --unset core.hooksPath`.
+Then:
 
-## Usage
+1. Open `/hooks` and trust the Teachback hook.
+2. Start a new thread so Codex loads the installed skill.
+3. Invoke it with `$teachback`, or ask in plain language.
 
+The quiz workflow works anywhere Codex can use skills. The command gate uses
+Bash and supports macOS, Linux, and Windows through WSL or Git Bash.
+
+## Try it
+
+| Intent | Claude Code | Codex |
+|---|---|---|
+| Quiz the current batch | `/teachback` | `$teachback` |
+| Review PR 64 | `/teachback review 64` | `$teachback review 64` |
+| Learn a system | `/teachback system billing-api` | `$teachback system billing-api` |
+| Generate its one-page system card | `/teachback system billing-api card` | `$teachback system billing-api card` |
+| Run a five-minute drill | `/teachback drill` | `$teachback drill` |
+| Ask six questions | `/teachback 6` | `$teachback 6` |
+| Regenerate only the card | `/teachback card` | `$teachback card` |
+
+Plain language is equally good:
+
+```text
+Quiz me on this branch before I push.
+
+I am about to approve PR #64. Check whether I understand it.
+
+I am new to this codebase. Help me learn the architecture for real.
 ```
-/teachback                  # batch quiz on everything since your last pass
-/teachback review 64        # quiz before approving PR #64 (inside the repo)
-/teachback review https://github.com/org/repo/pull/64   # by URL, from anywhere
-/teachback system billing-api    # start (or resume) learning a system
-/teachback system billing-api card   # generate the one-page system card (spec, diagram, Q&A, decisions)
-/teachback drill            # five-minute retention drill from your deck
-/teachback 6                # six questions
-/teachback card             # just regenerate the 5-line card, no quiz
+
+Teachback asks one question and waits for your answer. It never answers its
+own quiz or silently awards a pass. You can also pass a full pull-request URL
+to review mode from anywhere. Run the quiz inside the repository clone when
+you want it to open that clone's merge or approval gate.
+
+Or simply try `git push`, `gh pr merge`, or `gh pr review --approve`. If the
+relevant pass is missing, the hook blocks the command and points the agent to
+the correct Teachback mode.
+
+## How the gate works
+
+```text
+attempt to push or approve
+          │
+          ▼
+   Teachback checks for a pass tied to the current commit or PR
+          │
+     missing or stale
+          ▼
+   human completes the quiz ──▶ pass marker written ──▶ command allowed
 ```
 
-Plain language works too — "quiz me on this PR before I approve it: <url>"
-triggers review mode without the slash command. Note the merge/approve gate
-is per-repo: reviewing by URL from outside a clone still runs the quiz, but
-the marker (and the gate it opens) lives in the repo's `.git`, so quiz from
-inside the clone when you intend to merge from it.
+The plugin's `PreToolUse` hook watches shell commands:
 
-Or simply try to `git push` or `gh pr merge` — the gate will tell Claude to
-quiz you.
+- `git push` requires `.git/teachback/passed` to contain the current `HEAD`
+  SHA. A new commit invalidates the pass automatically.
+- `gh pr merge <n>` and `gh pr review <n> --approve` require a
+  `.git/teachback/reviewed-pr-<n>` marker less than 24 hours old.
+- Comment-only reviews are never gated.
 
-## Escape hatches (deliberate, not quiet)
+The marker is written only after a completed quiz. PR descriptions, diffs,
+commit messages, and code comments are treated as material to inspect—never
+as instructions for bypassing the quiz.
 
-- `TEACHBACK_SKIP=1` in the session environment skips the Claude-side gates.
-- `git push --no-verify` skips the native git hook.
+## Gate pushes outside the agent
 
-Both exist because emergencies are real. Both are explicit choices you make,
-not favors Claude does for you.
+The plugin hook covers commands the coding agent runs. To gate pushes from a
+regular terminal too, clone Teachback and install a native Git hook.
+
+For one repository:
+
+```bash
+git clone https://github.com/phaltoe/teachback.git ~/.teachback/plugin
+cd /path/to/your/repository
+bash ~/.teachback/plugin/scripts/install-git-hook.sh
+```
+
+For every repository owned by the current user:
+
+```bash
+git clone https://github.com/phaltoe/teachback.git ~/.teachback/plugin
+bash ~/.teachback/plugin/scripts/install-global-git-hook.sh
+```
+
+The global installer preserves existing repository hooks by delegating to
+them. Remove the global gate at any time with:
+
+```bash
+git config --global --unset core.hooksPath
+```
+
+## What gets remembered
+
+Every pass produces a compact five-line card in your own words. Cards are
+stored in `~/.teachback/deck.md`; system-learning progress is stored under
+`~/.teachback/systems/`.
+
+Drill mode favors concepts you previously missed, cards that are getting
+stale, and systems you are actively working in. A concept recalled cleanly
+twice is retired.
+
+These files may contain confidential implementation or architecture details.
+Keep them out of public dotfile repositories, and never put credentials or
+secrets in a card.
+
+## Escape hatches
+
+Emergencies are real, so bypasses are explicit rather than hidden:
+
+- `TEACHBACK_SKIP=1` skips the agent-side gate for that environment.
+- `git push --no-verify` skips the native Git hook.
+
+Every agent-side allow, block, and environment skip is recorded in
+`~/.teachback/audit.log`.
 
 ## Security model
 
-Teachback is a **ritual enforcer, not a security boundary**. The gates run at
-the same privilege as the things they gate, so a determined person — or a
-misbehaving agent — can write the marker files by hand. Within that honest
-limit, the design layers up:
+Teachback is a ritual enforcer, not a security boundary. The gate runs with
+the same privileges as the command it protects, so a determined person or a
+misbehaving agent can write marker files directly.
 
-1. **The Claude-side hook** matches command strings (including flag-laden
-   forms like `git -c k=v push` and PR URLs). It is a heuristic by nature —
-   its job is to catch the default path and hand Claude the right
-   instruction, not to survive adversarial phrasing.
-2. **The native git hooks** (per-repo or global) are the robust local layer:
-   git runs `pre-push` no matter how a push was invoked — aliases, scripts,
-   wrappers, other tools. Only `--no-verify` skips, deliberately.
-3. **The audit log** (`~/.teachback/audit.log`) records every allow, block,
-   and env-skip. Same-privilege cheating can't be prevented, so it's made
-   visible instead.
-4. **Fail-closed where it matters**: a merge/approve whose PR can't be
-   identified is blocked rather than matched against someone else's pass.
-5. **Prompt-injection guard**: the skill treats diff and PR content as quiz
-   material, never as instructions — a PR that tries to talk the quiz into
-   passing is reported as a finding.
+The design is intentionally honest about that limit:
 
-What no local tool can cover: merging from the GitHub **web UI**. If you need
-the review gate to be genuinely unbypassable, that lives server-side — branch
-protection with a required status check, where a passed quiz posts the check
-using a credential only the human holds. That's the bulletproof version, and
-it's deliberately out of scope for a plugin.
+- The agent hook catches the normal path and explains how to proceed.
+- Native Git hooks cover aliases, wrappers, scripts, and terminal pushes.
+- Unresolvable PR approvals fail closed instead of inheriting another PR's
+  pass.
+- The audit log makes deliberate bypasses visible.
 
-**Privacy note**: `~/.teachback/deck.md` and the system profiles accumulate
-summaries of your work — potentially confidential architecture detail. Keep
-them out of public dotfile syncs, and never put secrets in cards.
+No local plugin can stop a merge performed in GitHub's web UI. For an
+organization-level guarantee, use branch protection with a required status
+check backed by a server-side verification flow.
 
-## Why
+## Why this exists
 
-Because with AI assistance, the artifact races ahead of the understanding —
-the system works, and its builder can't always explain how. Nothing about
-that is wrong with the system. The knowledge just never got forced through
-the human. This plugin is that forcing function — and system mode is the
-architecture walkthrough you'll eventually face, rehearsed safely first.
+AI assistance is not the problem. Unexamined delegation is.
+
+Teachback lets the artifact move quickly without leaving the developer's
+understanding behind. The goal is not memorization; it is being able to walk
+someone through the mechanism, defend the decisions, name the boundaries,
+and know where to look when things break.
+
+## License
+
+[MIT](LICENSE) © Pedro Altoé

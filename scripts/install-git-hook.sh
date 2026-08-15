@@ -1,6 +1,6 @@
 #!/bin/bash
 # Install a native git pre-push hook in the current repo so pushes from a
-# plain terminal are gated too, not just pushes made through Claude Code.
+# plain terminal are gated too, not just pushes made through a coding agent.
 # Escape hatch: git push --no-verify.
 
 set -eu
@@ -25,7 +25,7 @@ if [ -f "$marker" ] && [ "$(cat "$marker" 2>/dev/null)" = "$head_sha" ]; then
 fi
 echo "" >&2
 echo "Teachback gate: HEAD hasn't been explained yet." >&2
-echo "Ask Claude to run the teachback quiz, pass it, then push." >&2
+echo "Run the Teachback quiz in your coding agent, pass it, then push." >&2
 echo "(Deliberate skip: git push --no-verify)" >&2
 exit 1
 HOOK

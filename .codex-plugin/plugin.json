@@ -1,0 +1,38 @@
+{
+  "name": "teachback",
+  "version": "0.3.0",
+  "description": "Quiz developers on code they are shipping, reviewing, or learning, and keep the gate closed until they demonstrate understanding.",
+  "author": {
+    "name": "Pedro Altoé"
+  },
+  "homepage": "https://github.com/phaltoe/teachback",
+  "repository": "https://github.com/phaltoe/teachback",
+  "license": "MIT",
+  "keywords": [
+    "learning",
+    "code-review",
+    "git",
+    "hooks",
+    "quiz",
+    "ai-assisted-development"
+  ],
+  "skills": "./skills/",
+  "interface": {
+    "displayName": "Teachback",
+    "shortDescription": "Understand code before you ship it",
+    "longDescription": "Teachback turns shipping, reviewing, and onboarding into active learning. It quizzes the human on real code, teaches missed concepts, and keeps local Git operations gated until the human can explain what they are doing.",
+    "developerName": "Pedro Altoé",
+    "category": "Productivity",
+    "capabilities": [
+      "Interactive",
+      "Read",
+      "Write"
+    ],
+    "defaultPrompt": [
+      "Quiz me on this branch before I push.",
+      "Quiz me before I approve this pull request.",
+      "Help me learn this codebase through teachback."
+    ],
+    "brandColor": "#D97706"
+  }
+}
