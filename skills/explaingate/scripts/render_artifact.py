@@ -67,6 +67,120 @@ def render_mechanism(items):
     )
 
 
+
+def render_diagram(diagram):
+    if not diagram:
+        return ""
+    if not isinstance(diagram, dict):
+        raise ValueError("diagram must be an object")
+    lanes = diagram.get("lanes") or []
+    edges = diagram.get("edges") or []
+    if not isinstance(lanes, list) or not lanes:
+        raise ValueError("diagram.lanes must be a non-empty list")
+
+    node_h, lane_gap, arrow_span, margin, title_h = 64, 96, 100, 24, 22
+    placed = {}
+    lane_rows = []
+    for row, lane in enumerate(lanes):
+        if not isinstance(lane, dict):
+            raise ValueError("diagram lanes must be objects")
+        y = margin + title_h + row * (node_h + lane_gap)
+        x = margin
+        row_nodes = []
+        for node in lane.get("nodes") or []:
+            label = str(node.get("label", ""))
+            detail = str(node.get("detail", ""))
+            node_id = node.get("id") or label
+            if node_id in placed:
+                raise ValueError(f"duplicate diagram node id: {node_id}")
+            width = max(130, min(280, int(max(len(label) * 7.6, len(detail) * 6.4)) + 36))
+            placed[node_id] = {
+                "x": x, "y": y, "w": width, "h": node_h,
+                "label": label, "detail": detail,
+                "accent": bool(node.get("accent")),
+            }
+            row_nodes.append(node_id)
+            x += width + arrow_span
+        lane_rows.append({"title": str(lane.get("title", "")), "y": y, "end_x": x})
+
+    view_w = max(r["end_x"] for r in lane_rows) - arrow_span + margin
+    view_h = margin + title_h + len(lanes) * (node_h + lane_gap) - lane_gap + margin
+
+    parts = [
+        '<defs><marker id="eg-arr" viewBox="0 0 10 10" refX="9" refY="5" '
+        'markerWidth="7" markerHeight="7" orient="auto-start-reverse">'
+        '<path d="M0,0 L10,5 L0,10 z" fill="currentColor"/></marker></defs>'
+    ]
+    for lane in lane_rows:
+        if lane["title"]:
+            parts.append(
+                f'<text x="{margin}" y="{lane["y"] - 8}" class="diagram-lane">{escaped(lane["title"])}</text>'
+            )
+    for box in placed.values():
+        stroke = "var(--amber)" if box["accent"] else "currentColor"
+        stroke_w = "2" if box["accent"] else "1.3"
+        parts.append(
+            f'<rect x="{box["x"]}" y="{box["y"]}" width="{box["w"]}" height="{box["h"]}" '
+            f'rx="10" fill="none" stroke="{stroke}" stroke-width="{stroke_w}"/>'
+        )
+        cx = box["x"] + box["w"] // 2
+        label_fill = "var(--amber)" if box["accent"] else "currentColor"
+        if box["detail"]:
+            parts.append(
+                f'<text x="{cx}" y="{box["y"] + 28}" text-anchor="middle" class="diagram-label" '
+                f'fill="{label_fill}">{escaped(box["label"])}</text>'
+            )
+            parts.append(
+                f'<text x="{cx}" y="{box["y"] + 46}" text-anchor="middle" class="diagram-detail">'
+                f'{escaped(box["detail"])}</text>'
+            )
+        else:
+            parts.append(
+                f'<text x="{cx}" y="{box["y"] + 37}" text-anchor="middle" class="diagram-label" '
+                f'fill="{label_fill}">{escaped(box["label"])}</text>'
+            )
+
+    for edge in edges:
+        if not isinstance(edge, dict):
+            raise ValueError("diagram edges must be objects")
+        try:
+            src, dst = placed[edge["from"]], placed[edge["to"]]
+        except KeyError as missing:
+            raise ValueError(f"diagram edge references unknown node: {missing}") from None
+        stroke = "var(--amber)" if edge.get("accent") else "currentColor"
+        dash = ' stroke-dasharray="5 4"' if edge.get("dashed") else ""
+        same_row = src["y"] == dst["y"]
+        if same_row and dst["x"] > src["x"]:
+            x1, y1 = src["x"] + src["w"], src["y"] + node_h // 2
+            x2, y2 = dst["x"], dst["y"] + node_h // 2
+            lx, ly, anchor = (x1 + x2) // 2, y1 - 10, "middle"
+        else:
+            top, bottom = (src, dst) if src["y"] < dst["y"] else (dst, src)
+            x1, y1 = src["x"] + src["w"] // 2, src["y"] + (node_h if src is top else 0)
+            x2, y2 = dst["x"] + dst["w"] // 2, dst["y"] + (node_h if dst is top else 0)
+            lx, ly, anchor = (x1 + x2) // 2 + 8, (y1 + y2) // 2, "start"
+        parts.append(
+            f'<line x1="{x1}" y1="{y1}" x2="{x2}" y2="{y2}" stroke="{stroke}" '
+            f'stroke-width="1.3" marker-end="url(#eg-arr)"{dash}/>'
+        )
+        if edge.get("label"):
+            parts.append(
+                f'<text x="{lx}" y="{ly}" text-anchor="{anchor}" class="diagram-edge">'
+                f'{escaped(edge["label"])}</text>'
+            )
+
+    caption = str(diagram.get("caption", ""))
+    caption_html = f"<figcaption>{escaped(caption)}</figcaption>" if caption else ""
+    aria = escaped(caption or "mechanism diagram")
+    return (
+        '<section class="section diagram">'
+        '<div class="section-heading"><span>Structure</span><h2>The shape of it</h2></div>'
+        f'<figure class="diagram-figure"><svg viewBox="0 0 {view_w} {view_h}" role="img" '
+        f'aria-label="{aria}">{"".join(parts)}</svg>{caption_html}</figure>'
+        "</section>"
+    )
+
+
 def render_insights(items):
     if not items:
         return ""
@@ -196,6 +310,7 @@ def render(payload):
         "@@SUMMARY@@": render_summary(as_list(payload, "summary")),
         "@@METRICS@@": render_metrics(as_list(payload, "metrics")),
         "@@MECHANISM@@": render_mechanism(as_list(payload, "mechanism")),
+        "@@DIAGRAM@@": render_diagram(payload.get("diagram")),
         "@@INSIGHTS@@": render_insights(as_list(payload, "insights")),
         "@@DECISIONS@@": render_decisions(as_list(payload, "decisions")),
         "@@QUESTIONS@@": render_questions(as_list(payload, "questions")),
@@ -383,6 +498,13 @@ TEMPLATE = """<!doctype html>
 
     .section { margin-top: 58px; }
     .section-heading { margin-bottom: 20px; }
+    .diagram-figure { margin: 0; border: 1px solid var(--line); border-radius: 22px; padding: 22px; }
+    .diagram-figure svg { max-width: 100%; height: auto; display: block; color: var(--cream); }
+    .diagram-figure figcaption { color: var(--muted); font-size: 0.9rem; margin-top: 14px; }
+    .diagram-label { font-weight: 650; font-size: 13px; }
+    .diagram-detail { font-size: 11px; fill: var(--muted); }
+    .diagram-edge { font-size: 11px; fill: var(--muted); }
+    .diagram-lane { font-size: 10px; letter-spacing: 0.12em; text-transform: uppercase; fill: var(--muted); }
     .section-heading h2, .next-steps h2 { margin: 4px 0 0; font-size: clamp(1.7rem, 4vw, 2.6rem); letter-spacing: -0.035em; }
 
     .flow {
@@ -513,6 +635,7 @@ TEMPLATE = """<!doctype html>
 
     @@METRICS@@
     @@MECHANISM@@
+    @@DIAGRAM@@
     @@INSIGHTS@@
     @@DECISIONS@@
     @@QUESTIONS@@

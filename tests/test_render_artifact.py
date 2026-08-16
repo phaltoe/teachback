@@ -67,6 +67,43 @@ class RenderArtifactTest(unittest.TestCase):
                         "Questions to defend", "What happens next"):
             self.assertNotIn(heading, document)
 
+    def test_renders_diagram_from_data(self):
+        document = MODULE.render(
+            {
+                "title": "Flow",
+                "mode": "system",
+                "diagram": {
+                    "caption": "A calls B",
+                    "lanes": [
+                        {"title": "lane", "nodes": [
+                            {"id": "a", "label": "A <tag>", "accent": True},
+                            {"id": "b", "label": "B", "detail": "does work"},
+                        ]}
+                    ],
+                    "edges": [{"from": "a", "to": "b", "label": "calls & waits"}],
+                },
+            }
+        )
+
+        self.assertIn("The shape of it", document)
+        self.assertIn("A &lt;tag&gt;", document)
+        self.assertIn("calls &amp; waits", document)
+        self.assertIn('marker-end="url(#eg-arr)"', document)
+        self.assertNotIn("<tag>", document)
+
+    def test_diagram_edge_to_unknown_node_is_rejected(self):
+        with self.assertRaises(ValueError):
+            MODULE.render(
+                {
+                    "title": "Flow",
+                    "mode": "system",
+                    "diagram": {
+                        "lanes": [{"nodes": [{"id": "a", "label": "A"}]}],
+                        "edges": [{"from": "a", "to": "ghost"}],
+                    },
+                }
+            )
+
 
 if __name__ == "__main__":
     unittest.main()

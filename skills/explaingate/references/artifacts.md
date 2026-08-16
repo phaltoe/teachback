@@ -59,6 +59,18 @@ sections.
     {"label": "Compare", "detail": "The stored and current versions are checked."},
     {"label": "Evict", "detail": "A mismatch removes the entry before reconstruction."}
   ],
+  "diagram": {
+    "caption": "One sentence stating what the picture shows.",
+    "lanes": [
+      {"title": "chat", "nodes": [
+        {"id": "client", "label": "The client", "detail": "the LLM lives here", "accent": true},
+        {"id": "server", "label": "The server", "detail": "16 tools"}
+      ]}
+    ],
+    "edges": [
+      {"from": "client", "to": "server", "label": "calls", "accent": false, "dashed": false}
+    ]
+  },
   "insights": [
     {"tag": "Boundary", "title": "Chat reads only", "body": "The weekly batch path is unchanged."}
   ],
@@ -92,6 +104,10 @@ real percentage; never invent precision for decoration.
 ## Visual standard
 
 - Prefer a mechanism diagram over decorative boxes. Label arrows with actions.
+  Provide the diagram as data — `diagram.lanes` / `diagram.edges` above — and
+  the renderer lays it out deterministically; never hand-author SVG. Each lane
+  is one horizontal flow; cross-lane edges connect them; `accent` marks the one
+  thing the reader must not miss; every edge label is a verb.
 - Put the five-line explanation above the fold.
 - Use short cards, progressive disclosure, and tables only for true mappings.
 - Keep every claim grounded in inspected material or the human's corrected

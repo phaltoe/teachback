@@ -1,6 +1,6 @@
 {
   "name": "explaingate",
-  "version": "0.6.0",
+  "version": "0.7.0",
   "description": "Quiz developers on code they are shipping, reviewing, or learning; turn every session into a visual artifact; and keep the gate closed until they demonstrate understanding.",
   "author": {
     "name": "Pedro Altoé"
