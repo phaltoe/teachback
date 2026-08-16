@@ -9,6 +9,25 @@ This mode is a study program, not a single quiz. It persists progress and
 resumes across sessions. There is no gate — you can't block someone from
 being new — but there is a final exam.
 
+## Ask first: how deep do they want to go
+
+Before surveying anything, ask one question and wait for the answer — it
+changes how much you read and what you produce:
+
+1. **A one-page card** — the system card below, to rehearse from and share.
+2. **A deep doc** — the full written explainer, a section per syllabus
+   concept, to read once and keep.
+3. **Straight to the quiz** — no document, go directly to teach-and-quiz.
+
+Ask it as one plain question with three short options, and accept a plain
+answer ("just quiz me", "give me the doc") without re-asking. Any of the three
+still ends in quizzing; the choice is what gets written on the way there.
+
+Skip the question when the invocation already answers it (`system <name> card`,
+`system <name> doc`, `system <name> quiz`), and when a profile already exists —
+a returning human is resuming, so pick up at the profile's `next:` pointer and
+only offer a document if they ask.
+
 ## 1. Survey and build the syllabus
 
 Explore the system the way a strong engineer would on day one: README,
@@ -84,6 +103,27 @@ HTML copy. Keep it local by default; publishing is a separate action that
 requires explicit approval. The card is also the syllabus: quiz sessions and
 the final exam draw from exactly this material, so keeping the card current
 keeps the quiz honest.
+
+## The deep doc (`system <name> doc`)
+
+Where the card is one page to rehearse from, the doc is the explainer to read
+once and come back to. Give every syllabus concept its own section, in level
+order — identity, then flow, then judgment — each written against the real
+code: the actual entry point, the actual config line, quoted and cited by
+path so the human can follow you there.
+
+Per concept, cover what it is, how it works end to end, why it was built that
+way and where that choice stops applying, and what breaks first when it goes
+wrong. Close with the decisions table and the glossary from the card, so the
+doc contains the card rather than competing with it.
+
+The honesty rule is the card's rule: verify every claim against the code, and
+write "not established" where the code doesn't say. A longer document is more
+room to be wrong in — length is not licence to speculate.
+
+Render it through the artifact contract in `artifacts.md` with the elevator
+spec above the fold. Like the card, the doc is the syllabus: quiz sessions and
+the final exam draw from exactly this material.
 
 ## 3. The final exam: the walkthrough
 

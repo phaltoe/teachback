@@ -1,6 +1,6 @@
 {
   "name": "explaingate",
-  "version": "0.5.1",
+  "version": "0.6.0",
   "description": "You can't ship what you can't explain. ExplainGate quizzes the human on work they are shipping, reviewing, or learning, turns every completed session into a visual artifact, and keeps the gate closed until they demonstrate understanding.",
   "author": {
     "name": "Pedro Altoé"

@@ -111,6 +111,7 @@ the whole mental model in about a minute.
 | Review PR 64 | `/explaingate review 64` | `$explaingate review 64` |
 | Learn a system | `/explaingate system billing-api` | `$explaingate system billing-api` |
 | Generate its one-page system card | `/explaingate system billing-api card` | `$explaingate system billing-api card` |
+| Write its deep explainer doc | `/explaingate system billing-api doc` | `$explaingate system billing-api doc` |
 | Study a document, PDF, or webpage | `/explaingate study docs/rfc.pdf` | `$explaingate study docs/rfc.pdf` |
 | Make cards about a specific topic | `/explaingate card retry-logic` | `$explaingate card retry-logic` |
 | Run a five-minute drill (due cards) | `/explaingate drill` | `$explaingate drill` |
@@ -118,6 +119,7 @@ the whole mental model in about a minute.
 | Ask six questions | `/explaingate 6` | `$explaingate 6` |
 | Regenerate only the card | `/explaingate card` | `$explaingate card` |
 | Regenerate only the visual artifact | `/explaingate artifact` | `$explaingate artifact` |
+| List everything you can ask for | `/explaingate:help` | `$explaingate help` |
 
 ### Spaced repetition
 

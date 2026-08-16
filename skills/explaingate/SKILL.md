@@ -149,6 +149,8 @@ directly — say you did. After a substantive amend, re-quiz on the amendment.
 - A git range, ref, PR number, or URL — the scope (a non-GitHub URL or file path → study mode).
 - `drill <concept>` — focused descent on one concept (recall → mechanism → edges → application → connection).
 - `study <path|url|topic>` — absorb material and card it into the deck.
+- `system <name> card|doc|quiz` — choose the depth up front instead of being asked for it.
 - `card <topic>` — research the topic and mint deck cards for it (a short study session).
 - `artifact` — regenerate a visual artifact for the current or most recent scope, no quiz and no marker.
 - `card` (bare) — regenerate the current batch's summary card and visual artifact, no quiz and no marker.
+- `help` — print `references/help.md` verbatim: the modes, arguments, and gates. No quiz, no marker, no state written.
