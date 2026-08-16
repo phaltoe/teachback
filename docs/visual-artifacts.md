@@ -19,6 +19,17 @@ It contains its styling and ExplainGate icon, needs no internet connection,
 and opens in any modern browser. No remote fonts, scripts, analytics, or
 trackers are loaded.
 
+A system deep explainer also writes the structured Markdown source beside the
+HTML:
+
+```text
+~/.explaingate/artifacts/<YYYY-MM-DD-HHMM>-system-<short-name>.md
+```
+
+The visible explanation uses normal document structure—headings, short
+paragraphs, lists, tables, diagrams, and fenced code—while cards stay compact
+and summarize only the ideas worth rehearsing.
+
 When the client offers a native artifact or visualization surface,
 ExplainGate can present the same material there as well. The HTML copy is
 still created so the result remains portable across Claude Code, Codex,

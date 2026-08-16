@@ -71,6 +71,7 @@ sections.
       {"from": "client", "to": "server", "label": "calls", "accent": false, "dashed": false}
     ]
   },
+  "document_markdown": "## Explanation\n\nShort paragraphs, lists, and fenced code for long-form material.",
   "insights": [
     {"tag": "Boundary", "title": "Chat reads only", "body": "The weekly batch path is unchanged."}
   ],
@@ -89,6 +90,15 @@ sections.
 Use `mastery.state` when no honest numeric score exists: `passed`, `complete`,
 `developing`, or `review`. Use `mastery.score` only when the session produced a
 real percentage; never invent precision for decoration.
+
+`document_markdown` is the long-form lane. Use it for system deep docs and any
+other explanation that needs real document structure. The renderer supports
+headings, short paragraphs, unordered and ordered lists, Markdown tables,
+inline code, bold text, blockquotes, and fenced code blocks. For file output,
+the renderer saves this field verbatim beside the HTML with the same basename
+and a `.md` extension. When the Markdown already lives in that companion file,
+the temporary renderer input may use `document_markdown_path` instead; the
+renderer embeds its content into the self-contained HTML.
 
 ## Mode composition
 
@@ -109,7 +119,12 @@ real percentage; never invent precision for decoration.
   is one horizontal flow; cross-lane edges connect them; `accent` marks the one
   thing the reader must not miss; every edge label is a verb.
 - Put the five-line explanation above the fold.
-- Use short cards, progressive disclosure, and tables only for true mappings.
+- Use short cards only for summaries. Never put essay-length prose in a card
+  grid or flatten a concept into one paragraph blob.
+- Structure explanations with Markdown headings, bullets, numbered flows,
+  fenced code, and diagrams. Keep the main explanation visible; use
+  progressive disclosure only for secondary detail.
+- Use tables only for true mappings.
 - Keep every claim grounded in inspected material or the human's corrected
   answer. Never fill a visual gap with an invented fact.
 - Do not use color as the only carrier of meaning. Keep headings semantic,

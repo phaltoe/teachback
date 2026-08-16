@@ -117,6 +117,18 @@ way and where that choice stops applying, and what breaks first when it goes
 wrong. Close with the decisions table and the glossary from the card, so the
 doc contains the card rather than competing with it.
 
+Write the explanation as a structured Markdown document, not as prose poured
+into cards. Use a heading per concept and smaller headings, bullets, numbered
+flows, fenced code excerpts, and diagrams wherever they make the mechanism
+easier to see. Keep paragraphs short. Put the Markdown in the artifact's
+`document_markdown` field so the renderer preserves that structure in the
+HTML, and save the same Markdown beside the HTML as a `.md` companion.
+
+The main explanation stays visible in normal reading order. Progressive
+disclosure is for secondary evidence or optional detail; never hide the whole
+deep doc behind collapsed questions. Insight cards remain summaries of at
+most two short sentences, not containers for sections of the document.
+
 The honesty rule is the card's rule: verify every claim against the code, and
 write "not established" where the code doesn't say. A longer document is more
 room to be wrong in — length is not licence to speculate.

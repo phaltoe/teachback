@@ -4,6 +4,7 @@ import argparse
 import base64
 import html
 import json
+import re
 import sys
 from pathlib import Path
 from urllib.parse import urlparse
@@ -261,6 +262,144 @@ def render_next_steps(items):
     )
 
 
+def render_inline_markdown(value):
+    text = escaped(value)
+    text = re.sub(r"`([^`\n]+)`", r"<code>\1</code>", text)
+    text = re.sub(r"\*\*([^*\n]+)\*\*", r"<strong>\1</strong>", text)
+    return text
+
+
+def _is_markdown_block(line):
+    stripped = line.lstrip()
+    return (
+        not stripped
+        or stripped.startswith("```")
+        or stripped.startswith("#")
+        or stripped.startswith("- ")
+        or stripped.startswith("> ")
+        or stripped.startswith("|")
+        or re.match(r"\d+\.\s", stripped) is not None
+    )
+
+
+def render_document_markdown(value):
+    markdown = str(value or "").strip()
+    if not markdown:
+        return ""
+
+    lines = markdown.splitlines()
+    blocks = []
+    index = 0
+    while index < len(lines):
+        line = lines[index]
+        stripped = line.strip()
+        if not stripped:
+            index += 1
+            continue
+
+        if stripped.startswith("```"):
+            language = stripped[3:].strip()
+            index += 1
+            code_lines = []
+            while index < len(lines) and not lines[index].strip().startswith("```"):
+                code_lines.append(lines[index])
+                index += 1
+            if index < len(lines):
+                index += 1
+            language_class = f' class="language-{escaped(language)}"' if language else ""
+            blocks.append(f"<pre><code{language_class}>{escaped(chr(10).join(code_lines))}</code></pre>")
+            continue
+
+        heading = re.match(r"^(#{1,4})\s+(.+)$", stripped)
+        if heading:
+            source_level = len(heading.group(1))
+            html_level = min(source_level + 1, 5)
+            blocks.append(f"<h{html_level}>{render_inline_markdown(heading.group(2))}</h{html_level}>")
+            index += 1
+            continue
+
+        if stripped.startswith("- "):
+            items = []
+            while index < len(lines) and lines[index].strip().startswith("- "):
+                item_lines = [lines[index].strip()[2:]]
+                index += 1
+                while index < len(lines) and lines[index].strip() and not _is_markdown_block(lines[index]):
+                    item_lines.append(lines[index].strip())
+                    index += 1
+                items.append(f"<li>{render_inline_markdown(' '.join(item_lines))}</li>")
+            blocks.append(f'<ul>{"".join(items)}</ul>')
+            continue
+
+        if re.match(r"\d+\.\s", stripped):
+            items = []
+            start = int(stripped.partition(".")[0])
+            while index < len(lines):
+                match = re.match(r"\d+\.\s+(.+)$", lines[index].strip())
+                if match is None:
+                    break
+                item_lines = [match.group(1)]
+                index += 1
+                while index < len(lines) and lines[index].strip() and not _is_markdown_block(lines[index]):
+                    item_lines.append(lines[index].strip())
+                    index += 1
+                items.append(f"<li>{render_inline_markdown(' '.join(item_lines))}</li>")
+            start_attr = f' start="{start}"' if start != 1 else ""
+            blocks.append(f'<ol{start_attr}>{"".join(items)}</ol>')
+            continue
+
+        if stripped.startswith("|") and index + 1 < len(lines):
+            separator = lines[index + 1].strip()
+            if re.fullmatch(r"\|?(?:\s*:?-{3,}:?\s*\|)+\s*", separator):
+                headers = [cell.strip() for cell in stripped.strip("|").split("|")]
+                index += 2
+                rows = []
+                while index < len(lines) and lines[index].strip().startswith("|"):
+                    rows.append([cell.strip() for cell in lines[index].strip().strip("|").split("|")])
+                    index += 1
+                head = "".join(f"<th>{render_inline_markdown(cell)}</th>" for cell in headers)
+                body = "".join(
+                    f'<tr>{"".join(f"<td>{render_inline_markdown(cell)}</td>" for cell in row)}</tr>'
+                    for row in rows
+                )
+                blocks.append(
+                    '<div class="table-wrap markdown-table"><table>'
+                    f"<thead><tr>{head}</tr></thead><tbody>{body}</tbody></table></div>"
+                )
+                continue
+
+        if stripped.startswith("> "):
+            quote_lines = []
+            while index < len(lines) and lines[index].strip().startswith("> "):
+                quote_lines.append(lines[index].strip()[2:])
+                index += 1
+            blocks.append(f"<blockquote>{render_inline_markdown(' '.join(quote_lines))}</blockquote>")
+            continue
+
+        paragraph = [stripped]
+        index += 1
+        while index < len(lines) and not _is_markdown_block(lines[index]):
+            paragraph.append(lines[index].strip())
+            index += 1
+        blocks.append(f"<p>{render_inline_markdown(' '.join(paragraph))}</p>")
+
+    return (
+        '<section class="section document">'
+        '<div class="section-heading"><span>Deep dive</span><h2>Deep explanations</h2></div>'
+        f'<div class="document-body">{"".join(blocks)}</div>'
+        "</section>"
+    )
+
+
+def load_document_markdown(payload):
+    inline = payload.get("document_markdown")
+    source_path = payload.get("document_markdown_path")
+    if inline and source_path:
+        raise ValueError("provide document_markdown or document_markdown_path, not both")
+    if source_path:
+        return Path(str(source_path)).read_text()
+    return inline
+
+
 def render_source(source):
     safe_source = escaped(source)
     parsed = urlparse(str(source or ""))
@@ -311,6 +450,7 @@ def render(payload):
         "@@METRICS@@": render_metrics(as_list(payload, "metrics")),
         "@@MECHANISM@@": render_mechanism(as_list(payload, "mechanism")),
         "@@DIAGRAM@@": render_diagram(payload.get("diagram")),
+        "@@DOCUMENT@@": render_document_markdown(load_document_markdown(payload)),
         "@@INSIGHTS@@": render_insights(as_list(payload, "insights")),
         "@@DECISIONS@@": render_decisions(as_list(payload, "decisions")),
         "@@QUESTIONS@@": render_questions(as_list(payload, "questions")),
@@ -536,6 +676,49 @@ TEMPLATE = """<!doctype html>
     .tag { display: inline-flex; border-radius: 999px; padding: 4px 9px; color: var(--mint); background: rgba(98, 217, 176, 0.09); font-size: 0.7rem; font-weight: 750; text-transform: uppercase; letter-spacing: 0.1em; }
     .insight-card h3 { margin-top: 24px; }
 
+    .document-body { max-width: 900px; }
+    .document-body h2, .document-body h3, .document-body h4, .document-body h5 {
+      color: var(--cream);
+      line-height: 1.22;
+      letter-spacing: -0.02em;
+    }
+    .document-body h2 { margin: 54px 0 18px; font-size: 2rem; }
+    .document-body h3 { margin: 38px 0 14px; font-size: 1.45rem; }
+    .document-body h4, .document-body h5 { margin: 28px 0 10px; font-size: 1.12rem; }
+    .document-body p, .document-body li, .document-body blockquote {
+      color: #c8d2e1;
+      font-size: 1.02rem;
+      line-height: 1.78;
+    }
+    .document-body p { margin: 0 0 18px; }
+    .document-body ul, .document-body ol { display: grid; gap: 8px; margin: 0 0 24px; padding-left: 28px; }
+    .document-body blockquote {
+      margin: 24px 0;
+      padding: 16px 20px;
+      border-left: 4px solid var(--amber);
+      background: rgba(244, 163, 64, 0.07);
+    }
+    .document-body pre {
+      max-width: 100%;
+      margin: 20px 0 28px;
+      overflow-x: auto;
+      padding: 20px;
+      border: 1px solid var(--line);
+      border-radius: 16px;
+      background: #07101f;
+      color: #dce7f5;
+      line-height: 1.62;
+      tab-size: 2;
+    }
+    .document-body code { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; }
+    .document-body p code, .document-body li code {
+      padding: 2px 6px;
+      border-radius: 6px;
+      background: rgba(255, 255, 255, 0.08);
+      color: var(--cream);
+      font-size: 0.92em;
+    }
+
     .table-wrap { overflow-x: auto; border: 1px solid var(--line); border-radius: 22px; }
     table { width: 100%; border-collapse: collapse; background: var(--panel); }
     th, td { padding: 20px; border-bottom: 1px solid var(--line); text-align: left; vertical-align: top; }
@@ -636,6 +819,7 @@ TEMPLATE = """<!doctype html>
     @@METRICS@@
     @@MECHANISM@@
     @@DIAGRAM@@
+    @@DOCUMENT@@
     @@INSIGHTS@@
     @@DECISIONS@@
     @@QUESTIONS@@
@@ -670,6 +854,9 @@ def main():
     output = Path(args.output).expanduser()
     output.parent.mkdir(parents=True, exist_ok=True)
     output.write_text(document, encoding="utf-8")
+    markdown = load_document_markdown(payload)
+    if markdown:
+        output.with_suffix(".md").write_text(str(markdown), encoding="utf-8")
     print(output.resolve())
 
 

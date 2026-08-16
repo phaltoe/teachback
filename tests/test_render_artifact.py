@@ -47,7 +47,10 @@ class RenderArtifactTest(unittest.TestCase):
             root = Path(directory)
             input_path = root / "artifact.json"
             output_path = root / "nested" / "artifact.html"
-            input_path.write_text('{"title":"Flow","mode":"system"}', encoding="utf-8")
+            input_path.write_text(
+                '{"title":"Flow","mode":"system","document_markdown":"# Flow\\n\\n- One"}',
+                encoding="utf-8",
+            )
 
             previous_argv = MODULE.sys.argv
             MODULE.sys.argv = [str(SCRIPT), "--input", str(input_path), "--output", str(output_path)]
@@ -58,6 +61,7 @@ class RenderArtifactTest(unittest.TestCase):
 
             self.assertTrue(output_path.is_file())
             self.assertIn("Flow · ExplainGate", output_path.read_text(encoding="utf-8"))
+            self.assertEqual("# Flow\n\n- One", output_path.with_suffix(".md").read_text(encoding="utf-8"))
 
     def test_omits_sections_absent_from_the_data(self):
         document = MODULE.render({"title": "Minimal", "mode": "batch", "summary": ["One line."]})
@@ -103,6 +107,59 @@ class RenderArtifactTest(unittest.TestCase):
                     },
                 }
             )
+
+    def test_renders_structured_markdown_and_escapes_html(self):
+        document = MODULE.render(
+            {
+                "title": "Deep doc",
+                "mode": "system",
+                "document_markdown": """# Architecture
+
+Use **small sections** with `code` and <script>alert(1)</script>.
+
+1. Read input.
+2. Render output.
+
+| Layer | Role |
+| --- | --- |
+| Core | Rules |
+
+```python
+print("safe")
+```
+""",
+            }
+        )
+
+        self.assertIn("Deep explanations", document)
+        self.assertIn("<h2>Architecture</h2>", document)
+        self.assertIn("<strong>small sections</strong>", document)
+        self.assertIn("<code>code</code>", document)
+        self.assertIn("<ol>", document)
+        self.assertIn("<table>", document)
+        self.assertIn('<code class="language-python">print(&quot;safe&quot;)</code>', document)
+        self.assertIn("&lt;script&gt;alert(1)&lt;/script&gt;", document)
+        self.assertNotIn("<script>alert(1)</script>", document)
+
+    def test_loads_markdown_path_and_rejects_ambiguous_input(self):
+        with tempfile.TemporaryDirectory() as directory:
+            markdown_path = Path(directory) / "explanation.md"
+            markdown_path.write_text("## From file", encoding="utf-8")
+
+            document = MODULE.render(
+                {"title": "Deep doc", "mode": "system", "document_markdown_path": str(markdown_path)}
+            )
+            self.assertIn("<h3>From file</h3>", document)
+
+            with self.assertRaisesRegex(ValueError, "not both"):
+                MODULE.render(
+                    {
+                        "title": "Deep doc",
+                        "mode": "system",
+                        "document_markdown": "inline",
+                        "document_markdown_path": str(markdown_path),
+                    }
+                )
 
 
 if __name__ == "__main__":
